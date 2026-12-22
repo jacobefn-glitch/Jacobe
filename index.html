@@ -2,25 +2,31 @@
 <html lang="cs">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#060b12">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <meta name="theme-color" content="#060d17">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>GOD'S EYE // LITE</title>
+
+  <!-- Leaflet.js 1.9.4 CSS pro plně interaktivní mapu v záložce Trychtýř -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <!-- Leaflet.js 1.9.4 JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
   <style>
     :root {
-      --bg-0: #060b12;
-      --bg-1: #0a121e;
-      --bg-2: #0f1b2c;
-      --bg-card: rgba(12, 22, 36, 0.88);
-      --border: rgba(0, 229, 255, 0.18);
-      --border-strong: rgba(0, 229, 255, 0.45);
-      --text: #e6f1ff;
-      --text-muted: #8aa2be;
+      --bg-0: #060d17;
+      --bg-1: #0b1524;
+      --bg-2: #112035;
+      --bg-card: rgba(11, 21, 36, 0.90);
+      --border: rgba(0, 229, 255, 0.20);
+      --border-strong: rgba(0, 229, 255, 0.48);
+      --text: #e8f3ff;
+      --text-muted: #8aa3bf;
       --cyan: #00e5ff;
-      --cyan-dim: rgba(0, 229, 255, 0.15);
-      --amber: #ffb020;
-      --amber-dim: rgba(255, 176, 32, 0.16);
+      --cyan-dim: rgba(0, 229, 255, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.16);
       --green: #22e58b;
       --green-dim: rgba(34, 229, 139, 0.16);
       --red: #ff4d6a;
@@ -36,7 +42,6 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     html, body {
@@ -49,7 +54,7 @@
       background-image:
         linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px),
-        radial-gradient(circle at 50% 0%, #0d1d33 0%, #060b12 70%);
+        radial-gradient(circle at 50% 0%, #0d2038 0%, #060d17 70%);
       background-size: 28px 28px, 28px 28px, 100% 100%;
       color: var(--text);
       font-family: var(--font-sans);
@@ -64,13 +69,11 @@
       left: 0;
       right: 0;
       height: calc(var(--topbar-h) + var(--safe-top));
-      padding-top: var(--safe-top);
-      padding-left: 14px;
-      padding-right: 14px;
+      padding: var(--safe-top) 14px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(6, 11, 18, 0.92);
+      background: rgba(6, 13, 23, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -85,9 +88,9 @@
     }
 
     .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       border: 1px solid var(--border-strong);
       background: var(--cyan-dim);
       display: flex;
@@ -98,7 +101,7 @@
 
     .brand-title {
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--text);
@@ -120,11 +123,11 @@
       gap: 6px;
       padding: 4px 9px;
       border-radius: 999px;
-      background: rgba(15, 27, 44, 0.9);
+      background: rgba(17, 32, 53, 0.95);
       border: 1px solid var(--border);
       font-family: var(--font-mono);
       font-size: 10px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--cyan);
       white-space: nowrap;
     }
@@ -137,7 +140,6 @@
       box-shadow: 0 0 8px var(--cyan);
       animation: pulseDot 1.8s infinite;
     }
-
     .status-dot.cam { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .status-dot.sim { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
 
@@ -168,7 +170,7 @@
       color: var(--cyan);
     }
 
-    /* Hlavní rolovací plocha */
+    /* Hlavní rolovací oblast */
     .main {
       position: fixed;
       top: calc(var(--topbar-h) + var(--safe-top));
@@ -178,7 +180,7 @@
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
-      padding: 12px 12px 20px;
+      padding: 12px 12px 24px;
     }
 
     .view {
@@ -187,7 +189,7 @@
       margin: 0 auto;
       flex-direction: column;
       gap: 10px;
-      animation: fadeIn 0.2s ease-out;
+      animation: fadeIn 0.18s ease-out;
     }
 
     .view.active {
@@ -199,13 +201,13 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Karty a prvky */
+    /* Karty */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     .card-header {
@@ -226,15 +228,25 @@
     }
 
     .hint-text {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
       margin: 0;
     }
 
-    /* Přepínače a tlačítka */
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row.wrap {
+      flex-wrap: wrap;
+    }
+
+    /* Přepínače */
     .segmented {
       display: flex;
-      background: rgba(6, 11, 18, 0.85);
+      background: rgba(6, 13, 23, 0.9);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 3px;
@@ -250,11 +262,11 @@
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
-      padding: 9px 8px;
+      padding: 9px 6px;
       border-radius: 9px;
       cursor: pointer;
-      transition: all 0.15s ease;
       white-space: nowrap;
+      transition: all 0.15s ease;
     }
 
     .seg-btn.active {
@@ -263,16 +275,7 @@
       box-shadow: inset 0 0 0 1px var(--border-strong);
     }
 
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .row.wrap {
-      flex-wrap: wrap;
-    }
-
+    /* Tlačítka */
     .btn {
       border: 1px solid var(--border-strong);
       background: var(--cyan-dim);
@@ -280,121 +283,268 @@
       font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 600;
-      padding: 11px 14px;
+      padding: 10px 14px;
       border-radius: 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.1s ease, background 0.15s ease;
       min-height: 44px;
+      transition: transform 0.1s ease;
     }
 
-    .btn:active {
-      transform: scale(0.97);
-    }
-
+    .btn:active { transform: scale(0.97); }
     .btn.secondary {
       background: var(--bg-2);
       border-color: var(--border);
       color: var(--text);
     }
-
     .btn.amber {
       background: var(--amber-dim);
-      border-color: rgba(255, 176, 32, 0.5);
+      border-color: rgba(245, 158, 11, 0.5);
       color: var(--amber);
     }
-
-    .btn.green {
-      background: var(--green-dim);
-      border-color: rgba(34, 229, 139, 0.5);
-      color: var(--green);
-    }
-
     .btn.small {
-      min-height: 36px;
-      padding: 6px 10px;
+      min-height: 38px;
+      padding: 7px 10px;
       font-size: 12px;
-      border-radius: 9px;
+      border-radius: 10px;
     }
 
-    /* Viewport pro Canvas */
+    /* Informační / varovný banner */
+    .banner-notice {
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #ffd88a;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: none;
+    }
+    .banner-notice.show { display: block; }
+    .banner-notice.info {
+      background: var(--cyan-dim);
+      border-color: var(--border-strong);
+      color: #b8f5ff;
+    }
+
+    /* Canvas Skener */
     .canvas-shell {
       position: relative;
       width: 100%;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border-strong);
-      background: #04080e;
-    }
-
-    .canvas-shell.scanner {
+      background: #040911;
       aspect-ratio: 4 / 3;
-      max-height: 340px;
+      max-height: 320px;
     }
-
-    .canvas-shell.map {
-      aspect-ratio: 4 / 3;
-      max-height: 360px;
-      touch-action: none;
-    }
-
     .canvas-shell canvas {
       display: block;
       width: 100%;
       height: 100%;
     }
 
-    .banner-notice {
-      background: var(--amber-dim);
-      border: 1px solid rgba(255, 176, 32, 0.45);
-      color: #ffd480;
-      padding: 8px 10px;
+    /* Interaktivní Leaflet mapa v záložce Trychtýř */
+    .map-wrapper {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #060d17;
+    }
+
+    #leafletMap {
+      width: 100%;
+      height: 320px;
+      touch-action: none;
+      z-index: 1;
+      background: #060d17;
+    }
+
+    /* Ovládací prvky v rozích mapy */
+    .map-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 500;
+    }
+
+    .map-layer-toggle {
+      pointer-events: auto;
+      display: inline-flex;
+      background: rgba(6, 13, 23, 0.90);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
-      font-size: 12px;
+      padding: 2px;
+      gap: 2px;
+      backdrop-filter: blur(8px);
+    }
+
+    .map-mini-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .map-mini-btn.active {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
+    .map-controls-right {
+      position: absolute;
+      right: 10px;
+      bottom: 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 500;
+      pointer-events: auto;
+    }
+
+    .map-fab {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: rgba(6, 13, 23, 0.92);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+    }
+
+    .map-fab:active {
+      transform: scale(0.93);
+      background: var(--cyan-dim);
+    }
+
+    .map-status-chip {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 500;
+      pointer-events: none;
+      background: rgba(6, 13, 23, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      backdrop-filter: blur(6px);
+    }
+
+    .leaflet-fallback {
       display: none;
+      position: absolute;
+      inset: 0;
+      background-color: #060d17;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 600;
+      color: var(--amber);
+      font-size: 13px;
     }
 
-    .banner-notice.show {
-      display: block;
+    /* Tmavé stylování Leaflet popupů */
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #0b1524;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+    .leaflet-popup-content {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      margin: 10px 12px;
+      line-height: 1.45;
+    }
+    .leaflet-container a.leaflet-popup-close-button {
+      color: var(--text-muted);
     }
 
-    /* Cíl & Vektor náhled */
+    /* Cíl & štítky */
     .target-strip {
       display: flex;
       align-items: center;
       gap: 10px;
       padding: 9px 10px;
       border-radius: 10px;
-      background: rgba(6, 11, 18, 0.72);
+      background: rgba(6, 13, 23, 0.78);
       border: 1px solid var(--border);
     }
 
     .color-swatch {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
-      background: #2b3a4f;
+      background: #233349;
     }
 
-    .mono {
+    .mono { font-family: var(--font-mono); }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
       font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
     }
+    .badge.green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34, 229, 139, 0.45); }
+    .badge.amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge.red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255, 77, 106, 0.45); }
+    .badge.cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0, 229, 255, 0.45); }
 
     /* Edge Log */
     .log-box {
-      background: #04080e;
+      background: #040911;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
       font-family: var(--font-mono);
       font-size: 11px;
       line-height: 1.5;
-      color: #9ed9e8;
+      color: #a4dce8;
       height: 112px;
       overflow-y: auto;
     }
@@ -406,24 +556,22 @@
       border-bottom: 1px solid rgba(0, 229, 255, 0.06);
       padding: 2px 0;
     }
-
     .log-line.match { color: var(--green); }
     .log-line.partial { color: var(--amber); }
+    .log-line.miss { color: var(--red); }
 
     /* Posuvníky */
     .slider-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
-
     .slider-label {
       display: flex;
       justify-content: space-between;
       font-size: 12px;
       color: var(--text-muted);
     }
-
     .slider-label strong {
       font-family: var(--font-mono);
       color: var(--text);
@@ -435,11 +583,10 @@
       width: 100%;
       height: 6px;
       border-radius: 999px;
-      background: #17273c;
+      background: #17273e;
       outline: none;
       margin: 6px 0;
     }
-
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -451,10 +598,9 @@
       box-shadow: 0 0 10px rgba(0, 229, 255, 0.65);
       cursor: pointer;
     }
-
     input[type="range"].amber-thumb::-webkit-slider-thumb {
       background: var(--amber);
-      box-shadow: 0 0 10px rgba(255, 176, 32, 0.65);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
     }
 
     /* Statistiky */
@@ -463,75 +609,30 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
-
     .stat-card {
-      background: rgba(6, 11, 18, 0.72);
+      background: rgba(6, 13, 23, 0.78);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 10px 6px;
       text-align: center;
     }
-
     .stat-val {
       font-family: var(--font-mono);
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       color: var(--cyan);
     }
-
     .stat-val.green { color: var(--green); }
     .stat-val.amber { color: var(--amber); }
-
     .stat-lbl {
       font-size: 10px;
       color: var(--text-muted);
       margin-top: 2px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
     }
 
-    /* Vektorový graf */
-    .bar-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .bar-row-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-    }
-
-    .bar-track {
-      position: relative;
-      height: 14px;
-      background: #060e18;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .bar-fill-target {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 50%;
-      background: var(--cyan);
-      transition: width 0.15s ease;
-    }
-
-    .bar-fill-cand {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      height: 50%;
-      background: var(--amber);
-      transition: width 0.15s ease;
-    }
-
+    /* Vektory */
     .similarity-hero {
       display: flex;
       align-items: center;
@@ -539,107 +640,97 @@
       gap: 12px;
       padding: 12px;
       border-radius: 12px;
-      background: rgba(6, 11, 18, 0.8);
+      background: rgba(6, 13, 23, 0.85);
       border: 1px solid var(--border);
     }
-
     .sim-score {
       font-family: var(--font-mono);
       font-size: 32px;
       font-weight: 800;
       line-height: 1;
     }
-
-    .badge {
-      display: inline-block;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bar-row-top {
+      display: flex;
+      justify-content: space-between;
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .bar-track {
+      position: relative;
+      height: 12px;
+      background: #060d17;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill-target {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 50%;
+      background: var(--cyan);
+      transition: width 0.12s ease;
+    }
+    .bar-fill-cand {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 50%;
+      background: var(--amber);
+      transition: width 0.12s ease;
     }
 
-    .badge.green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,229,139,0.45); }
-    .badge.amber { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,176,32,0.45); }
-    .badge.red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,77,106,0.45); }
-    .badge.cyan { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(0,229,255,0.45); }
-
-    /* Graf (SVG) */
+    /* Síťový graf (SVG) */
     .graph-shell {
       width: 100%;
-      aspect-ratio: 4 / 3.4;
-      max-height: 360px;
+      aspect-ratio: 4 / 3.3;
+      max-height: 340px;
       border-radius: 12px;
-      background: #04080e;
+      background: #040911;
       border: 1px solid var(--border-strong);
       overflow: hidden;
     }
-
     .graph-shell svg {
       width: 100%;
       height: 100%;
       display: block;
     }
-
     .g-edge {
-      stroke: rgba(138, 162, 190, 0.28);
+      stroke: rgba(138, 163, 191, 0.28);
       stroke-width: 2;
-      transition: stroke 0.25s, stroke-width 0.25s, opacity 0.25s;
+      transition: all 0.2s ease;
     }
-
-    .g-edge.active {
-      stroke: var(--cyan);
-      stroke-width: 3;
-      opacity: 1;
-    }
-
-    .g-edge.dim {
-      opacity: 0.14;
-    }
-
+    .g-edge.active { stroke: var(--cyan); stroke-width: 3; opacity: 1; }
+    .g-edge.dim { opacity: 0.15; }
     .g-edge-label {
-      fill: #8aa2be;
+      fill: #8aa3bf;
       font-family: var(--font-sans);
       font-size: 9px;
       text-anchor: middle;
       pointer-events: none;
-      transition: opacity 0.25s, fill 0.25s;
     }
-
-    .g-edge-label.active {
-      fill: #e6f1ff;
-      font-weight: 700;
-      opacity: 1;
-    }
-
-    .g-edge-label.dim {
-      opacity: 0.15;
-    }
-
-    .g-node {
-      cursor: pointer;
-      transition: opacity 0.25s;
-    }
-
-    .g-node.dim {
-      opacity: 0.28;
-    }
-
+    .g-edge-label.active { fill: #e8f3ff; font-weight: 700; }
+    .g-edge-label.dim { opacity: 0.18; }
+    .g-node { cursor: pointer; transition: opacity 0.2s ease; }
+    .g-node.dim { opacity: 0.28; }
     .g-node circle {
-      fill: #0c1828;
+      fill: #0b192c;
       stroke: var(--cyan);
       stroke-width: 2;
-      transition: all 0.25s;
+      transition: all 0.2s ease;
     }
-
     .g-node.active circle {
-      fill: #102a42;
+      fill: #122c4a;
       stroke: var(--amber);
       stroke-width: 3;
-      filter: drop-shadow(0 0 8px rgba(255, 176, 32, 0.7));
+      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.7));
     }
-
     .g-node text {
       fill: var(--text);
       font-family: var(--font-sans);
@@ -656,10 +747,8 @@
       left: 0;
       right: 0;
       height: calc(var(--bottombar-h) + var(--safe-bottom));
-      padding-bottom: var(--safe-bottom);
-      padding-left: 6px;
-      padding-right: 6px;
-      background: rgba(6, 11, 18, 0.95);
+      padding: 0 6px var(--safe-bottom);
+      background: rgba(6, 13, 23, 0.96);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
@@ -667,7 +756,6 @@
       grid-template-columns: repeat(4, 1fr);
       z-index: 40;
     }
-
     .nav-btn {
       border: none;
       background: transparent;
@@ -683,9 +771,7 @@
       font-size: 11px;
       font-weight: 600;
       position: relative;
-      transition: color 0.15s ease;
     }
-
     .nav-btn svg {
       width: 22px;
       height: 22px;
@@ -695,11 +781,7 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-
-    .nav-btn.active {
-      color: var(--cyan);
-    }
-
+    .nav-btn.active { color: var(--cyan); }
     .nav-btn.active::before {
       content: "";
       position: absolute;
@@ -716,19 +798,15 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 12, 0.8);
+      background: rgba(3, 7, 14, 0.82);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      z-index: 100;
+      z-index: 1000;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
+    .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
       max-width: 420px;
@@ -736,22 +814,19 @@
       border: 1px solid var(--border-strong);
       border-radius: 16px;
       padding: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
     }
-
     .modal h2 {
       margin: 0 0 8px;
-      font-size: 17px;
+      font-size: 16px;
       color: var(--cyan);
       font-family: var(--font-mono);
     }
-
     .modal p, .modal li {
       font-size: 13px;
       color: #c8daee;
       line-height: 1.5;
     }
-
     .modal ol {
       padding-left: 18px;
       margin: 10px 0 14px;
@@ -779,24 +854,23 @@
       <div class="brand-title">GOD'S EYE // LITE</div>
     </div>
     <div class="topbar-right">
-      <div class="status-pill" id="statusPill">
+      <div class="status-pill">
         <span class="status-dot sim" id="statusDot"></span>
-        <span id="statusText">SIMULACE</span>
+        <span id="statusText">LOKÁLNÍ EDGE</span>
       </div>
-      <button class="icon-btn" id="helpBtn" aria-label="Jak tohle funguje">?</button>
+      <button class="icon-btn" id="helpBtn" type="button" aria-label="Nápověda">?</button>
     </div>
   </header>
 
-  <!-- Hlavní obsah -->
   <main class="main">
-    <!-- 1. ZÁLOŽKA SKENER -->
+    <!-- 1. ZÁLOŽKA: SKENER -->
     <section class="view active" id="view-scanner">
       <div class="row">
-        <div class="segmented" role="tablist" aria-label="Zdroj obrazu">
+        <div class="segmented" role="tablist">
           <button class="seg-btn active" id="btnModeSim" type="button">Simulovaná ulice</button>
           <button class="seg-btn" id="btnModeCam" type="button">Kamera telefonu</button>
         </div>
-        <button class="icon-btn" id="btnFlipCam" title="Otočit kameru" aria-label="Otočit kameru" style="display:none; width:42px; height:42px;">
+        <button class="icon-btn" id="btnFlipCam" type="button" title="Otočit kameru" style="display:none; width:42px; height:42px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
@@ -808,25 +882,19 @@
 
       <div class="banner-notice" id="camNotice"></div>
 
-      <div class="canvas-shell scanner">
+      <div class="canvas-shell">
         <canvas id="scannerCanvas"></canvas>
       </div>
-      <!-- Skryté video a pracovní canvas pro lokální edge analýzu -->
+
       <video id="cameraVideo" class="hidden-media" playsinline muted autoplay></video>
       <canvas id="analysisCanvas" class="hidden-media" width="64" height="48"></canvas>
       <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden-media">
 
       <div class="card">
-        <div class="row" style="margin-bottom: 8px;">
-          <button class="btn" id="btnSaveTarget" style="flex:1;">
-            Uložit cíl (zaměřit)
-          </button>
-          <button class="btn secondary small" id="btnPhotoFallback" title="Vyfotit nebo nahrát fotku">
-            Fotka
-          </button>
-          <button class="btn secondary small" id="btnCycleSim" title="Přepnout postavu v simulaci">
-            Vybrat objekt
-          </button>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn" id="btnSaveTarget" type="button" style="flex:1;">Uložit cíl</button>
+          <button class="btn secondary small" id="btnPhotoFallback" type="button">Fotka</button>
+          <button class="btn secondary small" id="btnCycleSim" type="button">Další cíl</button>
         </div>
 
         <div class="target-strip">
@@ -834,42 +902,78 @@
           <div style="min-width:0; flex:1;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
               <strong style="font-size:12px;" id="targetTitle">Žádný cíl uložen</strong>
-              <span class="badge cyan" id="liveMatchBadge" style="font-size:10px; padding:2px 7px;">ČEKÁM</span>
+              <span class="badge cyan" id="liveMatchBadge">ČEKÁM</span>
             </div>
             <div class="mono" style="font-size:10px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="targetVecText">
-              Klepni na postavu nebo „Uložit cíl“ pro vytvoření vektoru
+              Klepni na „Uložit cíl“ pro vytvoření 6číselného vektoru
             </div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:4px;">
               <span style="font-size:11px; color:var(--text-muted);">Odhad emoce:</span>
-              <span class="badge amber" id="emotionBadge" style="font-size:10px; padding:2px 7px;">NEUTRÁLNÍ · -- %</span>
+              <span class="badge amber" id="emotionBadge">NEUTRÁLNÍ · -- %</span>
             </div>
           </div>
         </div>
+        <p class="hint-text" style="margin-top:6px;">
+          Poznámka: Odhad emoce je zjednodušená lokální heuristika podle jasu, kontrastu, barevného tónu a pohybu (ne čtení obličeje na serveru).
+        </p>
       </div>
 
       <div class="card">
         <div class="card-header">
           <span class="card-title">Edge Metadata Log</span>
-          <button class="btn secondary small" id="btnPauseLog">Pozastavit log</button>
+          <button class="btn secondary small" id="btnPauseLog" type="button">Pozastavit</button>
         </div>
         <div class="log-box" id="edgeLog"></div>
-        <p class="hint-text" style="margin-top:6px;">
-          Kamera neposílá celé video na server – analyzuje obraz lokálně a odešle jen pár bajtů textu.
-        </p>
       </div>
     </section>
 
-    <!-- 2. ZÁLOŽKA TRYCHTÝŘ -->
+    <!-- 2. ZÁLOŽKA: TRYCHTÝŘ (Interaktivní Leaflet mapa) -->
     <section class="view" id="view-funnel">
-      <div class="row" style="margin-bottom: 2px;">
-        <button class="btn small" id="btnUseGps" style="flex:1;">Použít moji GPS polohu</button>
-        <button class="btn secondary small" id="btnScanBle" style="flex:1;">Hledat Bluetooth</button>
+      <div class="row">
+        <button class="btn small" id="btnUseGps" type="button" style="flex:1;">Použít moji GPS polohu</button>
+        <button class="btn secondary small" id="btnScanBle" type="button" style="flex:1;">Hledat Bluetooth</button>
       </div>
-      <div class="banner-notice" id="geoNotice"></div>
 
-      <div class="canvas-shell map">
-        <iframe id="realMapFrame" title="Skutečná mapa okolí" style="position:absolute; inset:0; width:100%; height:100%; border:0; opacity:0; transition:opacity 0.35s ease; filter: invert(92%) hue-rotate(180deg) brightness(0.92) contrast(1.08); pointer-events:none;"></iframe>
-        <canvas id="mapCanvas" style="position:relative; z-index:2; background:transparent;"></canvas>
+      <div class="banner-notice info show" id="geoNotice">
+        Mapou můžeš posouvat prstem, přibližovat dvěma prsty (pinch-to-zoom) nebo tlačítky + / −. Klepnutím do mapy přesuneš výchozí bod.
+      </div>
+
+      <div class="map-wrapper">
+        <div id="leafletMap" aria-label="Interaktivní taktická mapa"></div>
+
+        <!-- Přepínač mapových vrstev -->
+        <div class="map-hud-top">
+          <div class="map-layer-toggle">
+            <button class="map-mini-btn active" id="btnLayerDark" type="button">Tmavá</button>
+            <button class="map-mini-btn" id="btnLayerOsm" type="button">Ulice</button>
+          </div>
+        </div>
+
+        <!-- Velká mobilní tlačítka zoom + vycentrování na GPS -->
+        <div class="map-controls-right">
+          <button class="map-fab" id="btnMapZoomIn" type="button" aria-label="Přiblížit mapu">+</button>
+          <button class="map-fab" id="btnMapZoomOut" type="button" aria-label="Oddálit mapu">−</button>
+          <button class="map-fab" id="btnMapCenter" type="button" aria-label="Vycentrovat na polohu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="7"/>
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Stavový štítek mapy -->
+        <div class="map-status-chip" id="mapStatusChip">
+          GPS: 50.0755, 14.4378 | Dosah: 2.67 km | Uzlů v zóně: 0
+        </div>
+
+        <!-- Záložní zpráva, pokud by byl uživatel offline -->
+        <div class="leaflet-fallback" id="leafletFallback">
+          <div>
+            <strong>Mapovou knihovnu Leaflet se nepodařilo načíst</strong><br>
+            Zkontroluj připojení k internetu. Posuvník dosahu a výpočet níže fungují i offline.
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -878,54 +982,50 @@
             <span>Čas od zachycení</span>
             <strong id="funnelTimeLabel">8 min</strong>
           </div>
-          <input type="range" id="funnelTime" min="1" max="45" value="8">
+          <input type="range" id="funnelTime" min="1" max="60" value="8">
         </div>
 
         <div class="slider-label" style="margin-bottom:4px;"><span>Způsob dopravy</span></div>
-        <div class="segmented" style="margin-bottom:10px;">
+        <div class="segmented">
           <button class="seg-btn" data-speed="5" type="button">Chůze (5 km/h)</button>
           <button class="seg-btn active" data-speed="20" type="button">MHD (20 km/h)</button>
           <button class="seg-btn" data-speed="50" type="button">Auto (50 km/h)</button>
-        </div>
-
-        <div class="slider-label" style="margin-bottom:4px;"><span>Směr pohybu</span></div>
-        <div class="segmented">
-          <button class="seg-btn active" data-dir="all" type="button">Všechny směry</button>
-          <button class="seg-btn" data-dir="east" type="button">Únik na východ</button>
         </div>
       </div>
 
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-val" id="statActiveCams">0 / 90</div>
-          <div class="stat-lbl">Aktivní kamery</div>
+          <div class="stat-val amber" id="statRadius">2.67 km</div>
+          <div class="stat-lbl">Dosah (izochrona)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statActiveCams">0 / 12</div>
+          <div class="stat-lbl">Kamery v zóně</div>
         </div>
         <div class="stat-card">
           <div class="stat-val green" id="statSaved">0 %</div>
-          <div class="stat-lbl">Úspora výpočtu</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-val amber" id="statRadius">0.0 km</div>
-          <div class="stat-lbl">Poloměr zóny</div>
+          <div class="stat-lbl">Úspora výkonu</div>
         </div>
       </div>
 
       <div class="card">
-        <p style="margin:0; font-size:13px;" id="funnelExplanation"></p>
+        <p class="hint-text" style="color:#c9dff5;" id="funnelExplanation">
+          Klepni na libovolný uzel (kameru) na mapě pro zobrazení jejího ID a přesné vzdálenosti od bodu analýzy.
+        </p>
       </div>
     </section>
 
-    <!-- 3. ZÁLOŽKA VEKTORY -->
+    <!-- 3. ZÁLOŽKA: VEKTORY -->
     <section class="view" id="view-vectors">
       <div class="card">
         <div class="similarity-hero">
           <div>
-            <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase; font-family:var(--font-mono);">Kosinová podobnost</div>
+            <div style="font-size:10px; color:var(--text-muted); text-transform:uppercase; font-family:var(--font-mono);">Kosinová podobnost</div>
             <div class="sim-score" id="vecScore">0 %</div>
           </div>
           <div style="text-align:right;">
             <span class="badge cyan" id="vecVerdict">VÝPOČET</span>
-            <div style="font-size:11px; color:var(--text-muted); margin-top:5px;" id="vecVerdictDesc"></div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px;" id="vecVerdictDesc"></div>
           </div>
         </div>
         <div class="slider-group" style="margin-top:10px;">
@@ -933,70 +1033,49 @@
             <span>Práh poplachu (citlivost AI)</span>
             <strong id="vecThreshLabel">85 %</strong>
           </div>
-          <input type="range" id="vecThreshold" class="amber-thumb" min="60" max="98" value="85">
+          <input type="range" id="vecThreshold" class="amber-thumb" min="55" max="98" value="85">
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Porovnání vektorů (Embeddingy)</span>
-          <button class="btn secondary small" id="btnLoadFromScanner">Načíst ze Skeneru</button>
+          <span class="card-title">6číselný vektor (Embedding)</span>
+          <button class="btn secondary small" id="btnLoadFromScanner" type="button">Načíst ze Skeneru</button>
         </div>
         <div class="bar-list" id="vecBars"></div>
-        <div style="margin-top:10px; display:flex; flex-direction:column; gap:4px; font-size:11px;" class="mono">
-          <div style="color:var(--cyan);" id="vecTargetNums">Cíl:      [0.00, 0.00, 0.00, 0.00]</div>
-          <div style="color:var(--amber);" id="vecCandNums">Kandidát: [0.00, 0.00, 0.00, 0.00]</div>
+        <div style="margin-top:10px; display:flex; flex-direction:column; gap:3px; font-size:10.5px;" class="mono">
+          <div style="color:var(--cyan);" id="vecTargetNums">Cíl:  [0.00, 0.00, 0.00, 0.00, 0.00, 0.00]</div>
+          <div style="color:var(--amber);" id="vecCandNums">Test: [0.00, 0.00, 0.00, 0.00, 0.00, 0.00]</div>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Upravit zachyceného kandidáta</span>
-          <button class="btn secondary small" id="btnRandCand">Náhodný</button>
+          <span class="card-title">Posuvníky testovaného vektoru</span>
+          <button class="btn secondary small" id="btnRandCand" type="button">Náhodný</button>
         </div>
-        <div class="row wrap" style="margin-bottom:10px;">
-          <button class="btn secondary small" data-preset="similar">Podobná bunda</button>
-          <button class="btn secondary small" data-preset="rain">Stejná osoba v dešti</button>
-          <button class="btn secondary small" data-preset="different">Úplně jiná osoba</button>
-        </div>
-
-        <div class="slider-group">
-          <div class="slider-label"><span>Červený tón</span><strong id="lblV0">0.00</strong></div>
-          <input type="range" id="candV0" min="0" max="100" value="70">
-        </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>Světlost oblečení</span><strong id="lblV1">0.00</strong></div>
-          <input type="range" id="candV1" min="0" max="100" value="40">
-        </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>Poměr výšky</span><strong id="lblV2">0.00</strong></div>
-          <input type="range" id="candV2" min="0" max="100" value="60">
-        </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>Tempo chůze</span><strong id="lblV3">0.00</strong></div>
-          <input type="range" id="candV3" min="0" max="100" value="50">
-        </div>
+        <div id="vecSlidersContainer"></div>
       </div>
     </section>
 
-    <!-- 4. ZÁLOŽKA GRAF -->
+    <!-- 4. ZÁLOŽKA: GRAF -->
     <section class="view" id="view-graph">
       <div class="graph-shell">
-        <svg id="graphSvg" viewBox="0 0 360 300" aria-label="Graf vztahů a stop"></svg>
+        <svg id="graphSvg" viewBox="0 0 360 295" aria-label="Síťový graf stop"></svg>
       </div>
 
       <div class="row">
-        <button class="btn" id="btnGraphTour" style="flex:1;">Krok za krokem (Ukázat trasu pátrání)</button>
-        <button class="btn secondary small" id="btnGraphReset">Vše</button>
+        <button class="btn small" id="btnGraphTour" type="button" style="flex:1;">Ukázat trasu pátrání</button>
+        <button class="btn secondary small" id="btnGraphReset" type="button">Zobrazit vše</button>
       </div>
 
-      <div class="card" id="graphInfoCard">
+      <div class="card">
         <div class="card-header">
           <span class="card-title" id="graphNodeTitle">Vyber uzel v grafu</span>
           <span class="badge amber" id="graphScopeBadge">100 % města</span>
         </div>
         <p style="margin:0; font-size:13px;" id="graphNodeDesc">
-          Klepni na libovolný bod nebo spusť průvodce krok za krokem. Uvidíš, jak analytické systémy propojují nepřímé stopy místo prohledávání celé planety.
+          Klepni na uzel v síti pro zvýraznění propojených vazeb. Uvidíš, jak analytické systémy spojují nepřímé stopy.
         </p>
       </div>
     </section>
@@ -1025,22 +1104,23 @@
   <!-- Modal nápovědy -->
   <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="modal">
-      <h2 id="helpTitle">Jak tohle funguje?</h2>
+      <h2 id="helpTitle">GOD'S EYE // LITE</h2>
       <p>
-        Tahle aplikace je zjednodušený trenažér skutečných principů, na kterých stojí bezpečnostní a analytické systémy podobné filmovému <em>God's Eye</em>.
-        <strong>Veškeré výpočty běží 100 % lokálně ve tvém telefonu</strong> – žádná kamera ani data nikam neodcházejí.
+        Mobilní trenažér principů moderních pátracích a analytických systémů.
+        <strong>Veškeré výpočty obrazu i vektorů běží lokálně ve tvém prohlížeči</strong> bez odesílání videa na server.
       </p>
       <ol>
-        <li><strong>Skener:</strong> Klepni na pohybující se postavu (nebo zapni kameru) a dej <em>Uložit cíl</em>. Sleduj živý textový Edge log.</li>
-        <li><strong>Trychtýř:</strong> Klepni do mapy a posouvej čas. Uvidíš, kolik kamer systém automaticky vypne, aby nezahltil síť.</li>
-        <li><strong>Vektory:</strong> Změň práh poplachu a sleduj rozdíl mezi falešným poplachem a uniklým cílem.</li>
+        <li><strong>Skener:</strong> Simulovaná ulice nebo kamera telefonu. Tlačítko <em>Uložit cíl</em> vytvoří 6číselný otisk (vektor) a porovnává ho živě s obrazem.</li>
+        <li><strong>Trychtýř:</strong> Plně interaktivní mapa (Leaflet). Můžeš posouvat, zoomovat, vyhledat GPS polohu a sledovat, jak čas a rychlost mění zónu dosahu.</li>
+        <li><strong>Vektory:</strong> Ruční testování kosinové podobnosti a citlivosti prahu poplachu.</li>
+        <li><strong>Graf:</strong> Propojování nepřímých stop (osoba, vozidlo, kamera, transakce, čas).</li>
       </ol>
-      <button class="btn" id="closeHelpBtn" style="width:100%;">Rozumím, zavřít</button>
+      <button class="btn" id="closeHelpBtn" type="button" style="width:100%;">Zavřít nápovědu</button>
     </div>
   </div>
 
   <script>
-    (() => {
+    document.addEventListener("DOMContentLoaded", () => {
       "use strict";
 
       /* -----------------------------
@@ -1050,7 +1130,9 @@
       const fmt2 = (v) => Number(v).toFixed(2);
 
       function cosineSimilarity(a, b) {
-        let dot = 0, magA = 0, magB = 0;
+        let dot = 0;
+        let magA = 0;
+        let magB = 0;
         for (let i = 0; i < a.length; i++) {
           dot += a[i] * b[i];
           magA += a[i] * a[i];
@@ -1061,8 +1143,11 @@
       }
 
       function rgbToVector6(r, g, b, contrast = 0.45) {
-        const rn = r / 255, gn = g / 255, bn = b / 255;
-        const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+        const rn = r / 255;
+        const gn = g / 255;
+        const bn = b / 255;
+        const max = Math.max(rn, gn, bn);
+        const min = Math.min(rn, gn, bn);
         const lum = 0.299 * rn + 0.587 * gn + 0.114 * bn;
         const sat = max === 0 ? 0 : (max - min) / max;
         return [rn, gn, bn, lum, sat, clamp(contrast, 0, 1)];
@@ -1089,26 +1174,39 @@
           .join(":");
       }
 
+      // Haversine vzdálenost v metrech mezi dvěma GPS body
+      function distanceMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
       /* -----------------------------
-       * STAV APLIKACE
+       * SDÍLENÝ STAV APLIKACE
        * ----------------------------- */
-      const state = {
+      const appState = {
         activeTab: "scanner",
-        savedTargetVec6: null, // [R, G, B, Jas, Sytost, Kontrast]
+        savedTargetVec6: null,
         savedTargetLabel: "",
-        savedTargetColor: "#2b3a4f"
+        savedTargetColor: "#233349"
       };
 
       const statusDot = document.getElementById("statusDot");
       const statusText = document.getElementById("statusText");
 
       function updateStatusPill() {
-        if (scanner.mode === "cam" && scanner.stream) {
+        if (appState.activeTab === "scanner" && scanner.mode === "cam" && scanner.stream) {
           statusDot.className = "status-dot cam";
           statusText.textContent = "KAMERA AKTIVNÍ";
-        } else if (state.activeTab === "scanner") {
+        } else if (appState.activeTab === "scanner") {
           statusDot.className = "status-dot sim";
-          statusText.textContent = "SIMULACE";
+          statusText.textContent = "LOKÁLNÍ EDGE";
         } else {
           statusDot.className = "status-dot";
           statusText.textContent = "LOKÁLNÍ EDGE";
@@ -1116,7 +1214,7 @@
       }
 
       /* -----------------------------
-       * MODAL NÁPOVĚDY
+       * NÁPOVĚDA (MODAL)
        * ----------------------------- */
       const helpModal = document.getElementById("helpModal");
       document.getElementById("helpBtn").addEventListener("click", () => helpModal.classList.add("open"));
@@ -1126,37 +1224,7 @@
       });
 
       /* -----------------------------
-       * PŘEPÍNÁNÍ ZÁLOŽEK
-       * ----------------------------- */
-      const navBtns = document.querySelectorAll(".nav-btn");
-      const views = document.querySelectorAll(".view");
-
-      function switchTab(tab) {
-        state.activeTab = tab;
-        navBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-        views.forEach((v) => v.classList.toggle("active", v.id === "view-" + tab));
-
-        if (tab === "scanner") {
-          if (scanner.mode === "cam" && !scanner.stream) {
-            scanner.startCamera();
-          }
-        } else {
-          // Šetří baterii: při odchodu ze Skeneru zastaví stream kamery
-          scanner.stopCameraStreamOnly();
-        }
-
-        if (tab === "funnel") {
-          requestAnimationFrame(() => funnel.render());
-        }
-        updateStatusPill();
-      }
-
-      navBtns.forEach((btn) => {
-        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-      });
-
-      /* -----------------------------
-       * 1. SKENER (Edge + Simulace / Kamera)
+       * 1. SKENER (Simulace / Kamera / Fotka)
        * ----------------------------- */
       const scannerCanvas = document.getElementById("scannerCanvas");
       const analysisCanvas = document.getElementById("analysisCanvas");
@@ -1179,7 +1247,7 @@
       const emotionBadge = document.getElementById("emotionBadge");
 
       const scanner = {
-        mode: "sim", // "sim" | "cam"
+        mode: "sim",
         facingMode: "environment",
         stream: null,
         staticImage: null,
@@ -1188,15 +1256,15 @@
         prevGray: null,
         selectedEntityIdx: 0,
         lastLiveVec6: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+        lastLiveRgb: [128, 128, 128],
         entities: [
           { id: "ID-01", name: "Chodec (červená)", type: "person", x: 0.22, y: 0.42, vx: 0.045, vy: 0.008, w: 22, h: 40, rgb: [224, 58, 62], contrast: 0.62, emotion: "NAPĚTÍ", emoConf: 84 },
           { id: "ID-02", name: "Chodec (azurová)", type: "person", x: 0.78, y: 0.68, vx: -0.036, vy: -0.006, w: 22, h: 40, rgb: [30, 198, 224], contrast: 0.54, emotion: "KLID", emoConf: 89 },
-          { id: "ID-03", name: "Vůz (žlutý)", type: "car", x: 0.15, y: 0.56, vx: 0.088, vy: 0, w: 68, h: 30, rgb: [238, 186, 42], contrast: 0.72, emotion: "SPĚCH", emoConf: 78 },
+          { id: "ID-03", name: "Vůz (žlutý)", type: "car", x: 0.15, y: 0.56, vx: 0.085, vy: 0, w: 68, h: 30, rgb: [238, 186, 42], contrast: 0.72, emotion: "SPĚCH", emoConf: 78 },
           { id: "ID-04", name: "Chodec (šedá)", type: "person", x: 0.62, y: 0.34, vx: -0.028, vy: 0.005, w: 22, h: 40, rgb: [92, 106, 124], contrast: 0.28, emotion: "NEUTRÁLNÍ", emoConf: 91 }
         ],
 
         estimateEmotion(vec6, motionCount = 0) {
-          // Zjednodušený lokální odhad z vizuálního vektoru [R, G, B, jas, sytost, kontrast] a pohybu
           const [r, g, b, lum, sat, contrast] = vec6;
           if (motionCount > 110) return { label: "STRES / SPĚCH", conf: 82, cls: "red" };
           if (motionCount > 55 && contrast > 0.38) return { label: "PŘEKVAPENÍ", conf: 74, cls: "amber" };
@@ -1208,8 +1276,8 @@
         },
 
         updateEmotionUI(label, conf, cls = "amber") {
-          emotionBadge.className = `badge ${cls}`;
-          emotionBadge.textContent = `${label} · ${conf} %`;
+          emotionBadge.className = "badge " + cls;
+          emotionBadge.textContent = label + " · " + conf + " %";
         },
 
         stopCameraStreamOnly() {
@@ -1229,7 +1297,7 @@
           this.stopCameraStreamOnly();
           this.staticImage = null;
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            this.showNotice("Prohlížeč nebo toto okno náhledu blokuje živou kameru (chybí HTTPS nebo oprávnění). Použij tlačítko „Fotka“ níže nebo otevři soubor přímo v prohlížeči.");
+            this.showNotice("Prohlížeč nebo náhledové okno blokuje živou kameru (je potřeba HTTPS a oprávnění). Použij tlačítko „Fotka“.");
             this.setMode("sim", true);
             return;
           }
@@ -1241,7 +1309,6 @@
                 audio: false
               });
             } catch (firstErr) {
-              // Záložní pokus bez vynucení zadní/přední kamery
               stream = await navigator.mediaDevices.getUserMedia({
                 video: true,
                 audio: false
@@ -1256,13 +1323,13 @@
             updateStatusPill();
           } catch (err) {
             const name = err && err.name ? err.name : "Chyba";
-            let reason = `Kameru se nepodařilo spustit (${name}).`;
+            let reason = "Kameru se nepodařilo spustit (" + name + ").";
             if (name === "NotAllowedError" || name === "PermissionDeniedError") {
-              reason = "Přístup ke kameře byl zablokován. Povol ho v nastavení prohlížeče (ikona zámku v adresním řádku) nebo použij tlačítko „Fotka“.";
+              reason = "Přístup ke kameře byl zamítnut. Povol ho v nastavení prohlížeče nebo použij tlačítko „Fotka“.";
             } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
-              reason = "V zařízení nebyla nalezena žádná kamera. Použij tlačítko „Fotka“ nebo simulaci.";
+              reason = "Nebyla nalezena žádná kamera. Použij tlačítko „Fotka“ nebo simulaci.";
             } else if (name === "NotReadableError" || name === "TrackStartError") {
-              reason = "Kameru právě používá jiná aplikace. Zavři ji a zkus to znovu.";
+              reason = "Kameru právě obsazuje jiná aplikace.";
             }
             this.showNotice(reason);
             this.setMode("sim", true);
@@ -1275,7 +1342,6 @@
           btnModeCam.classList.toggle("active", newMode === "cam");
           btnCycleSim.style.display = newMode === "sim" ? "inline-flex" : "none";
           if (!keepNotice) this.showNotice("");
-
           if (newMode === "sim") {
             this.stopCameraStreamOnly();
             this.staticImage = null;
@@ -1287,27 +1353,27 @@
         },
 
         saveTarget(vec6, label, rgb) {
-          state.savedTargetVec6 = vec6.slice();
-          state.savedTargetLabel = label;
-          state.savedTargetColor = `rgb(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])})`;
-          targetSwatch.style.background = state.savedTargetColor;
+          appState.savedTargetVec6 = vec6.slice();
+          appState.savedTargetLabel = label;
+          appState.savedTargetColor = "rgb(" + Math.round(rgb[0]) + "," + Math.round(rgb[1]) + "," + Math.round(rgb[2]) + ")";
+          targetSwatch.style.background = appState.savedTargetColor;
           targetTitle.textContent = label;
-          targetVecText.textContent = `VEC[${vec6.map(fmt2).join(", ")}]`;
-          this.pushLog(`CÍL ULOŽEN | ${label} | RGB[${fmt2(vec6[0])},${fmt2(vec6[1])},${fmt2(vec6[2])}]`, "partial");
+          targetVecText.textContent = "VEC[" + vec6.map(fmt2).join(", ") + "]";
+          this.pushLog("CÍL ULOŽEN | " + label + " | RGB[" + fmt2(vec6[0]) + "," + fmt2(vec6[1]) + "," + fmt2(vec6[2]) + "]", "partial");
         },
 
         pushLog(text, cls = "") {
           if (this.logPaused) return;
           const div = document.createElement("div");
           div.className = "log-line" + (cls ? " " + cls : "");
-          div.textContent = `${nowTimeStr()} | ${text}`;
+          div.textContent = nowTimeStr() + " | " + text;
           edgeLogEl.prepend(div);
           while (edgeLogEl.children.length > 26) {
             edgeLogEl.removeChild(edgeLogEl.lastChild);
           }
         },
 
-        drawHUDCorners(ctx, w, h, label) {
+        drawHUD(ctx, w, h, label) {
           ctx.save();
           ctx.strokeStyle = "rgba(0, 229, 255, 0.72)";
           ctx.lineWidth = 2;
@@ -1319,14 +1385,8 @@
           ctx.moveTo(w - 10 - s, h - 10); ctx.lineTo(w - 10, h - 10); ctx.lineTo(w - 10, h - 10 - s);
           ctx.stroke();
 
-          // Jemné scanlines
-          ctx.fillStyle = "rgba(0, 229, 255, 0.03)";
-          for (let y = 0; y < h; y += 6) {
-            ctx.fillRect(0, y, w, 1);
-          }
-
-          ctx.fillStyle = "rgba(6, 11, 18, 0.72)";
-          ctx.fillRect(14, 14, 138, 20);
+          ctx.fillStyle = "rgba(6, 13, 23, 0.78)";
+          ctx.fillRect(14, 14, 152, 20);
           ctx.fillStyle = "#00e5ff";
           ctx.font = "bold 10px ui-monospace, monospace";
           ctx.fillText(label, 20, 27);
@@ -1334,21 +1394,15 @@
         },
 
         renderSim(ctx, w, h, dt, ts) {
-          // Pozadí noční ulice
-          ctx.fillStyle = "#09111b";
+          ctx.fillStyle = "#08111c";
           ctx.fillRect(0, 0, w, h);
 
-          // Chodníky
-          ctx.fillStyle = "#101b29";
-          ctx.fillRect(0, 0, w, h * 0.30);
-          ctx.fillRect(0, h * 0.74, w, h * 0.26);
+          // Chodníky a silnice
+          ctx.fillStyle = "#0f1c2d";
+          ctx.fillRect(0, 0, w, h * 0.28);
+          ctx.fillRect(0, h * 0.75, w, h * 0.25);
 
-          // Silnice
-          ctx.fillStyle = "#0c141f";
-          ctx.fillRect(0, h * 0.30, w, h * 0.44);
-
-          // Přerušovaná čára
-          ctx.strokeStyle = "rgba(255,255,255,0.18)";
+          ctx.strokeStyle = "rgba(255,255,255,0.16)";
           ctx.lineWidth = 2;
           ctx.setLineDash([16, 14]);
           ctx.beginPath();
@@ -1357,131 +1411,99 @@
           ctx.stroke();
           ctx.setLineDash([]);
 
-          // Přechod pro chodce
-          ctx.fillStyle = "rgba(220, 235, 255, 0.14)";
+          ctx.fillStyle = "rgba(220,235,255,0.12)";
           for (let i = 0; i < 6; i++) {
-            ctx.fillRect(w * 0.44, h * 0.32 + i * (h * 0.068), w * 0.12, h * 0.036);
+            ctx.fillRect(w * 0.44, h * 0.30 + i * (h * 0.07), w * 0.12, h * 0.036);
           }
 
-          // Kužely světla z lamp
-          [0.2, 0.8].forEach((lx) => {
-            const g = ctx.createRadialGradient(w * lx, h * 0.18, 4, w * lx, h * 0.34, w * 0.22);
-            g.addColorStop(0, "rgba(255, 206, 120, 0.18)");
-            g.addColorStop(1, "rgba(255, 206, 120, 0)");
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, w, h);
-          });
-
-          // Pohyb a vykreslení entit
-          let bestMatchPct = 0;
-          let bestMatchId = null;
-
+          let bestPct = 0;
           this.entities.forEach((e, idx) => {
             e.x += e.vx * dt;
             e.y += e.vy * dt;
             if (e.x > 1.12) e.x = -0.12;
             if (e.x < -0.12) e.x = 1.12;
-            if (e.y < 0.22 || e.y > 0.82) e.vy *= -1;
+            if (e.y < 0.22 || e.y > 0.80) e.vy *= -1;
 
             const px = e.x * w;
             const py = e.y * h;
-            const color = `rgb(${e.rgb[0]},${e.rgb[1]},${e.rgb[2]})`;
+            const color = "rgb(" + e.rgb[0] + "," + e.rgb[1] + "," + e.rgb[2] + ")";
             const vec6 = rgbToVector6(e.rgb[0], e.rgb[1], e.rgb[2], e.contrast);
 
-            // Vykreslení objektu
             ctx.save();
             if (e.type === "car") {
-              ctx.fillStyle = "rgba(0,0,0,0.45)";
-              ctx.fillRect(px - e.w / 2 + 4, py - e.h / 2 + 5, e.w, e.h);
               ctx.fillStyle = color;
               ctx.beginPath();
               ctx.roundRect(px - e.w / 2, py - e.h / 2, e.w, e.h, 7);
               ctx.fill();
               ctx.fillStyle = "#0b1624";
-              ctx.fillRect(px - e.w * 0.22, py - e.h * 0.34, e.w * 0.44, e.h * 0.68);
-              // Světlomety
-              ctx.fillStyle = "rgba(255,245,190,0.8)";
-              ctx.fillRect(px + e.w / 2 - 3, py - e.h * 0.35, 3, 6);
-              ctx.fillRect(px + e.w / 2 - 3, py + e.h * 0.35 - 6, 3, 6);
+              ctx.fillRect(px - e.w * 0.22, py - e.h * 0.32, e.w * 0.44, e.h * 0.64);
             } else {
-              ctx.fillStyle = "rgba(0,0,0,0.45)";
-              ctx.beginPath();
-              ctx.ellipse(px, py + e.h * 0.44, 10, 4, 0, 0, Math.PI * 2);
-              ctx.fill();
-              // Tělo / bunda
               ctx.fillStyle = color;
               ctx.beginPath();
               ctx.roundRect(px - 8, py - 8, 16, 22, 6);
               ctx.fill();
-              // Hlava
               ctx.fillStyle = "#d8c4b2";
               ctx.beginPath();
               ctx.arc(px, py - 14, 6, 0, Math.PI * 2);
               ctx.fill();
             }
 
-            // Porovnání s cílem
-            let boxColor = idx === this.selectedEntityIdx ? "#00e5ff" : "rgba(160, 195, 220, 0.45)";
+            let boxColor = idx === this.selectedEntityIdx ? "#00e5ff" : "rgba(160,195,220,0.45)";
             let label = e.id;
             let pct = 0;
 
-            if (state.savedTargetVec6) {
-              pct = Math.round(cosineSimilarity(state.savedTargetVec6, vec6) * 100);
-              if (pct > bestMatchPct) {
-                bestMatchPct = pct;
-                bestMatchId = e.id;
-              }
+            if (appState.savedTargetVec6) {
+              pct = Math.round(cosineSimilarity(appState.savedTargetVec6, vec6) * 100);
+              if (pct > bestPct) bestPct = pct;
               if (pct >= 90) {
                 boxColor = "#22e58b";
-                label = `SHODA ${pct} %`;
+                label = "SHODA " + pct + " %";
               } else if (pct >= 75) {
-                boxColor = "#ffb020";
-                label = `${e.id} ${pct} %`;
+                boxColor = "#f59e0b";
+                label = "ČÁSTEČNÁ " + pct + " %";
               } else {
-                label = `${e.id} ${pct} %`;
+                boxColor = "#ff4d6a";
+                label = "NESHODA " + pct + " %";
               }
             }
 
-            // Rámeček detekce
             const bw = e.w + 14;
             const bh = e.h + 14;
             ctx.strokeStyle = boxColor;
             ctx.lineWidth = idx === this.selectedEntityIdx || pct >= 90 ? 2 : 1.2;
             ctx.strokeRect(px - bw / 2, py - bh / 2, bw, bh);
 
-            ctx.fillStyle = "rgba(6, 11, 18, 0.8)";
-            ctx.fillRect(px - bw / 2, py - bh / 2 - 16, Math.max(bw, 70), 15);
+            ctx.fillStyle = "rgba(6,13,23,0.82)";
+            ctx.fillRect(px - bw / 2, py - bh / 2 - 16, Math.max(bw, 82), 15);
             ctx.fillStyle = boxColor;
-            ctx.font = "bold 10px ui-monospace, monospace";
+            ctx.font = "bold 9.5px ui-monospace, monospace";
             ctx.fillText(label, px - bw / 2 + 4, py - bh / 2 - 5);
 
-            // Štítek odhadované emoce pod objektem
-            ctx.fillStyle = "rgba(6, 11, 18, 0.78)";
-            const emoText = `${e.emotion} ${e.emoConf}%`;
-            const emoW = Math.max(bw, 76);
-            ctx.fillRect(px - emoW / 2, py + bh / 2 + 2, emoW, 14);
-            ctx.fillStyle = "#ffb020";
+            ctx.fillStyle = "rgba(6,13,23,0.78)";
+            const ew = Math.max(bw, 76);
+            ctx.fillRect(px - ew / 2, py + bh / 2 + 2, ew, 14);
+            ctx.fillStyle = "#f59e0b";
             ctx.font = "bold 9px ui-monospace, monospace";
-            ctx.fillText(emoText, px - emoW / 2 + 4, py + bh / 2 + 12);
+            ctx.fillText(e.emotion + " " + e.emoConf + "%", px - ew / 2 + 4, py + bh / 2 + 12);
             ctx.restore();
           });
 
           const activeEnt = this.entities[this.selectedEntityIdx];
           if (activeEnt) {
-            const eCls = activeEnt.emotion === "KLID" ? "green" : activeEnt.emotion === "NAPĚTÍ" ? "red" : "amber";
-            this.updateEmotionUI(activeEnt.emotion, activeEnt.emoConf, eCls);
+            const cls = activeEnt.emotion === "KLID" ? "green" : activeEnt.emotion === "NAPĚTÍ" ? "red" : "amber";
+            this.updateEmotionUI(activeEnt.emotion, activeEnt.emoConf, cls);
           }
 
-          if (state.savedTargetVec6) {
-            if (bestMatchPct >= 90) {
+          if (appState.savedTargetVec6) {
+            if (bestPct >= 90) {
               liveMatchBadge.className = "badge green";
-              liveMatchBadge.textContent = `SHODA ${bestMatchPct} %`;
-            } else if (bestMatchPct >= 75) {
+              liveMatchBadge.textContent = "SHODA " + bestPct + " %";
+            } else if (bestPct >= 75) {
               liveMatchBadge.className = "badge amber";
-              liveMatchBadge.textContent = `ČÁSTEČNÁ ${bestMatchPct} %`;
+              liveMatchBadge.textContent = "ČÁSTEČNÁ " + bestPct + " %";
             } else {
               liveMatchBadge.className = "badge red";
-              liveMatchBadge.textContent = `SHODA ${bestMatchPct} %`;
+              liveMatchBadge.textContent = "NESHODA " + bestPct + " %";
             }
           }
 
@@ -1489,24 +1511,24 @@
             this.lastLogTs = ts;
             const e = this.entities[Math.floor((ts / 950) % this.entities.length)];
             const v = rgbToVector6(e.rgb[0], e.rgb[1], e.rgb[2], e.contrast);
-            if (state.savedTargetVec6) {
-              const p = Math.round(cosineSimilarity(state.savedTargetVec6, v) * 100);
-              const cls = p >= 90 ? "match" : p >= 75 ? "partial" : "";
-              this.pushLog(`${e.id} | ${e.emotion} | shoda ${p} %`, cls);
+            if (appState.savedTargetVec6) {
+              const p = Math.round(cosineSimilarity(appState.savedTargetVec6, v) * 100);
+              const cls = p >= 90 ? "match" : p >= 75 ? "partial" : "miss";
+              this.pushLog("LIVE | RGB[" + fmt2(v[0]) + "," + fmt2(v[1]) + "," + fmt2(v[2]) + "] | shoda " + p + " % | " + e.emotion, cls);
             } else {
-              this.pushLog(`${e.id} | ${e.emotion} ${e.emoConf}% | jas ${fmt2(v[3])}`);
+              this.pushLog("LIVE | RGB[" + fmt2(v[0]) + "," + fmt2(v[1]) + "," + fmt2(v[2]) + "] | emoce " + e.emotion);
             }
           }
 
-          this.drawHUDCorners(ctx, w, h, "CAM-04 // SIMULACE");
+          this.drawHUD(ctx, w, h, "CAM-04 // SIMULACE");
         },
 
         renderCam(ctx, w, h, ts) {
           const source = this.staticImage || (cameraVideo.readyState >= 2 ? cameraVideo : null);
           if (!source) {
-            ctx.fillStyle = "#060b12";
+            ctx.fillStyle = "#060d17";
             ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = "#8aa2be";
+            ctx.fillStyle = "#8aa3bf";
             ctx.font = "13px sans-serif";
             ctx.textAlign = "center";
             ctx.fillText("Inicializuji kameru…", w / 2, h / 2);
@@ -1514,18 +1536,21 @@
             return;
           }
 
-          // Vykreslení obrazu do hlavního canvasu
           ctx.drawImage(source, 0, 0, w, h);
 
-          // Analýza na malém skrytém canvasu (64x48)
           const aw = analysisCanvas.width;
           const ah = analysisCanvas.height;
           analysisCtx.drawImage(source, 0, 0, aw, ah);
           const img = analysisCtx.getImageData(0, 0, aw, ah).data;
 
-          // Detekce pohybu (rozdíl oproti předchozímu snímku)
-          let minX = aw, minY = ah, maxX = 0, maxY = 0, motionCount = 0;
+          // Detekce pohybu mezi po sobě jdoucími snímky
+          let minX = aw;
+          let minY = ah;
+          let maxX = 0;
+          let maxY = 0;
+          let motionCount = 0;
           const gray = new Uint8Array(aw * ah);
+
           for (let y = 0; y < ah; y++) {
             for (let x = 0; x < aw; x++) {
               const i = (y * aw + x) * 4;
@@ -1543,70 +1568,83 @@
           this.prevGray = gray;
 
           if (motionCount > 14) {
-            const sx = w / aw, sy = h / ah;
-            ctx.strokeStyle = "#ffb020";
+            const sx = w / aw;
+            const sy = h / ah;
+            ctx.strokeStyle = "#f59e0b";
             ctx.lineWidth = 2;
             ctx.strokeRect(minX * sx, minY * sy, (maxX - minX) * sx, (maxY - minY) * sy);
           }
 
-          // Průměrný vektor ze středového zaměřovače
-          let sr = 0, sg = 0, sb = 0, cnt = 0, minL = 1, maxL = 0;
+          // Výpočet průměrného vektoru ze středového čtverce
+          let sr = 0;
+          let sg = 0;
+          let sb = 0;
+          let cnt = 0;
+          let minL = 1;
+          let maxL = 0;
           for (let y = Math.floor(ah * 0.38); y < Math.floor(ah * 0.62); y++) {
             for (let x = Math.floor(aw * 0.38); x < Math.floor(aw * 0.62); x++) {
               const i = (y * aw + x) * 4;
-              sr += img[i]; sg += img[i + 1]; sb += img[i + 2];
+              sr += img[i];
+              sg += img[i + 1];
+              sb += img[i + 2];
               const lum = (img[i] * 0.299 + img[i + 1] * 0.587 + img[i + 2] * 0.114) / 255;
               if (lum < minL) minL = lum;
               if (lum > maxL) maxL = lum;
               cnt++;
             }
           }
-          const avgR = sr / cnt, avgG = sg / cnt, avgB = sb / cnt;
+
+          const avgR = sr / cnt;
+          const avgG = sg / cnt;
+          const avgB = sb / cnt;
           const vec6 = rgbToVector6(avgR, avgG, avgB, maxL - minL);
           this.lastLiveVec6 = vec6;
           this.lastLiveRgb = [avgR, avgG, avgB];
 
-          // Lokální odhad emoce ze zaměřené oblasti a pohybu
           const emo = this.estimateEmotion(vec6, motionCount);
           this.updateEmotionUI(emo.label, emo.conf, emo.cls);
 
-          // Středový zaměřovač
-          const rw = w * 0.24, rh = h * 0.24;
-          const rx = (w - rw) / 2, ry = (h - rh) / 2;
+          const rw = w * 0.24;
+          const rh = h * 0.24;
+          const rx = (w - rw) / 2;
+          const ry = (h - rh) / 2;
           let boxColor = "#00e5ff";
 
-          if (state.savedTargetVec6) {
-            const pct = Math.round(cosineSimilarity(state.savedTargetVec6, vec6) * 100);
+          if (appState.savedTargetVec6) {
+            const pct = Math.round(cosineSimilarity(appState.savedTargetVec6, vec6) * 100);
             if (pct >= 90) {
               boxColor = "#22e58b";
               liveMatchBadge.className = "badge green";
-              liveMatchBadge.textContent = `SHODA ${pct} %`;
+              liveMatchBadge.textContent = "SHODA " + pct + " %";
             } else if (pct >= 75) {
-              boxColor = "#ffb020";
+              boxColor = "#f59e0b";
               liveMatchBadge.className = "badge amber";
-              liveMatchBadge.textContent = `ČÁSTEČNÁ ${pct} %`;
+              liveMatchBadge.textContent = "ČÁSTEČNÁ " + pct + " %";
             } else {
+              boxColor = "#ff4d6a";
               liveMatchBadge.className = "badge red";
-              liveMatchBadge.textContent = `SHODA ${pct} %`;
+              liveMatchBadge.textContent = "NESHODA " + pct + " %";
             }
             if (ts - this.lastLogTs > 950) {
               this.lastLogTs = ts;
-              this.pushLog(`LIVE | ${emo.label} | shoda ${pct} %`, pct >= 90 ? "match" : pct >= 75 ? "partial" : "");
+              const cls = pct >= 90 ? "match" : pct >= 75 ? "partial" : "miss";
+              this.pushLog("LIVE | RGB[" + fmt2(vec6[0]) + "," + fmt2(vec6[1]) + "," + fmt2(vec6[2]) + "] | shoda " + pct + " % | " + emo.label, cls);
             }
           } else if (ts - this.lastLogTs > 1100) {
             this.lastLogTs = ts;
-            this.pushLog(`LIVE | ${emo.label} ${emo.conf}% | pohyb ${motionCount} px`);
+            this.pushLog("LIVE | RGB[" + fmt2(vec6[0]) + "," + fmt2(vec6[1]) + "," + fmt2(vec6[2]) + "] | emoce " + emo.label);
           }
 
           ctx.strokeStyle = boxColor;
           ctx.lineWidth = 2;
           ctx.strokeRect(rx, ry, rw, rh);
-          ctx.fillStyle = "rgba(6, 11, 18, 0.78)";
-          ctx.fillRect(rx, ry + rh + 4, rw, 16);
-          ctx.fillStyle = "#ffb020";
-          ctx.font = "bold 10px ui-monospace, monospace";
-          ctx.fillText(emo.label, rx + 5, ry + rh + 15);
-          this.drawHUDCorners(ctx, w, h, "KAMERA // EDGE 64x48");
+          ctx.fillStyle = "rgba(6,13,23,0.82)";
+          ctx.fillRect(rx - 10, ry + rh + 4, rw + 20, 16);
+          ctx.fillStyle = "#f59e0b";
+          ctx.font = "bold 9.5px ui-monospace, monospace";
+          ctx.fillText(emo.label, rx - 4, ry + rh + 15);
+          this.drawHUD(ctx, w, h, "KAMERA // EDGE 64×48");
         }
       };
 
@@ -1618,16 +1656,18 @@
       });
       btnPauseLog.addEventListener("click", () => {
         scanner.logPaused = !scanner.logPaused;
-        btnPauseLog.textContent = scanner.logPaused ? "Obnovit log" : "Pozastavit log";
+        btnPauseLog.textContent = scanner.logPaused ? "Obnovit" : "Pozastavit";
       });
       btnCycleSim.addEventListener("click", () => {
         scanner.selectedEntityIdx = (scanner.selectedEntityIdx + 1) % scanner.entities.length;
-        const e = scanner.entities[scanner.selectedEntityIdx];
-        scanner.pushLog(`Vybrán objekt ${e.id} (${e.name})`);
       });
       btnSaveTarget.addEventListener("click", () => {
-        if (scanner.mode === "cam" && (scanner.stream || scanner.staticImage) && scanner.lastLiveRgb) {
-          scanner.saveTarget(scanner.lastLiveVec6, scanner.staticImage ? "Zaměření z fotky" : "Zaměření z kamery", scanner.lastLiveRgb);
+        if (scanner.mode === "cam" && (scanner.stream || scanner.staticImage)) {
+          scanner.saveTarget(
+            scanner.lastLiveVec6,
+            scanner.staticImage ? "Zaměření z fotky" : "Zaměření z kamery",
+            scanner.lastLiveRgb
+          );
         } else {
           const e = scanner.entities[scanner.selectedEntityIdx];
           scanner.saveTarget(rgbToVector6(e.rgb[0], e.rgb[1], e.rgb[2], e.contrast), e.name, e.rgb);
@@ -1638,7 +1678,6 @@
         photoInput.value = "";
         photoInput.click();
       });
-
       photoInput.addEventListener("change", (ev) => {
         const file = ev.target.files && ev.target.files[0];
         if (!file) return;
@@ -1652,20 +1691,19 @@
           btnModeCam.classList.add("active");
           btnCycleSim.style.display = "none";
           btnFlipCam.style.display = "none";
-          scanner.showNotice("Načtena fotka – můžeš ji zaměřit tlačítkem „Uložit cíl“.");
-          scanner.pushLog("FOTKA NAČTENA | lokální analýza 64x48");
+          scanner.showNotice("Fotka načtena – stiskni „Uložit cíl“.");
           updateStatusPill();
         };
         img.src = URL.createObjectURL(file);
       });
 
-      // Klepnutí na postavu v simulaci ji zaměří
       scannerCanvas.addEventListener("click", (ev) => {
         if (scanner.mode !== "sim") return;
         const rect = scannerCanvas.getBoundingClientRect();
         const cx = (ev.clientX - rect.left) / rect.width;
         const cy = (ev.clientY - rect.top) / rect.height;
-        let closest = -1, minDist = 0.14;
+        let closest = -1;
+        let minDist = 0.14;
         scanner.entities.forEach((e, idx) => {
           const d = Math.hypot(e.x - cx, e.y - cy);
           if (d < minDist) {
@@ -1681,298 +1719,303 @@
       });
 
       /* -----------------------------
-       * 2. TRYCHTÝŘ (Mapa a izochrony)
+       * 2. TRYCHTÝŘ (Leaflet.js 1.9.4)
        * ----------------------------- */
-      const mapCanvas = document.getElementById("mapCanvas");
+      const geoNotice = document.getElementById("geoNotice");
+      const mapStatusChip = document.getElementById("mapStatusChip");
+      const leafletFallback = document.getElementById("leafletFallback");
       const funnelTime = document.getElementById("funnelTime");
       const funnelTimeLabel = document.getElementById("funnelTimeLabel");
+      const statRadius = document.getElementById("statRadius");
       const statActiveCams = document.getElementById("statActiveCams");
       const statSaved = document.getElementById("statSaved");
-      const statRadius = document.getElementById("statRadius");
       const funnelExplanation = document.getElementById("funnelExplanation");
-      const btnUseGps = document.getElementById("btnUseGps");
-      const btnScanBle = document.getElementById("btnScanBle");
-      const geoNotice = document.getElementById("geoNotice");
-      const realMapFrame = document.getElementById("realMapFrame");
+      const btnLayerDark = document.getElementById("btnLayerDark");
+      const btnLayerOsm = document.getElementById("btnLayerOsm");
 
-      function showGeoNotice(msg) {
+      function showGeoNotice(msg, isWarning = false) {
         geoNotice.textContent = msg;
-        geoNotice.classList.toggle("show", Boolean(msg));
+        geoNotice.classList.add("show");
+        geoNotice.classList.toggle("info", !isWarning);
       }
 
-      const funnel = {
-        marker: { x: 0.42, y: 0.50 },
-        realCoords: null, // { lat, lon, acc }
-        bleDevices: [],
+      const funnelMap = {
+        map: null,
+        tileDark: null,
+        tileOsm: null,
+        centerMarker: null,
+        accuracyCircle: null,
+        reachCircle: null,
+        cameraLayers: [],
+        camerasData: [],
+        lat: 50.0755, // Výchozí: Praha
+        lng: 14.4378,
+        accuracy: 60,
         minutes: 8,
         speedKmh: 20,
-        direction: "all", // "all" | "east"
-        mapWidthKm: 16,
-        cameras: [],
-        hubs: [
-          { name: "Centrum", x: 0.48, y: 0.48 },
-          { name: "Hl. nádraží", x: 0.64, y: 0.42 },
-          { name: "Letiště", x: 0.14, y: 0.24 },
-          { name: "Dálniční sjezd", x: 0.84, y: 0.72 }
-        ],
 
-        initCameras() {
-          // Deterministické rozložení 90 kamer po městě
-          let seed = 1337;
-          const rand = () => {
-            seed = (seed * 16807) % 2147483647;
-            return (seed - 1) / 2147483646;
-          };
-          for (let i = 0; i < 90; i++) {
-            this.cameras.push({
-              x: 0.06 + rand() * 0.88,
-              y: 0.08 + rand() * 0.84
+        getReachMeters() {
+          return this.speedKmh * (1000 / 60) * this.minutes;
+        },
+
+        generateCamerasAround(lat, lng) {
+          // 12 simulovaných edge kamer rozmístěných reálně v okruhu ~0.4 až 3.8 km kolem bodu
+          this.camerasData = [];
+          const count = 12;
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + ((i % 2 === 0 ? 1 : -1) * 0.14);
+            const distKm = 0.45 + ((i * 0.618) % 1) * 3.4;
+            const dLat = (distKm / 111.32) * Math.sin(angle);
+            const dLng = (distKm / (111.32 * Math.cos((lat * Math.PI) / 180))) * Math.cos(angle);
+            this.camerasData.push({
+              id: "EDGE-CAM-" + String(i + 1).padStart(2, "0"),
+              lat: lat + dLat,
+              lng: lng + dLng
             });
           }
         },
 
-        isInsideZone(px, py, radiusNorm) {
-          const dx = px - this.marker.x;
-          const dy = py - this.marker.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > radiusNorm) return false;
-          if (this.direction === "east" && dist > 0.015) {
-            const angle = Math.atan2(dy, dx); // 0 = východ
-            return Math.abs(angle) <= Math.PI * 0.34;
-          }
-          return true;
-        },
+        init() {
+          this.generateCamerasAround(this.lat, this.lng);
 
-        render() {
-          const { ctx, w, h } = setupHiDPICanvas(mapCanvas);
-          if (this.realCoords) {
-            // Průhledné pozadí, aby prosvítala skutečná mapa pod canvasem
-            ctx.clearRect(0, 0, w, h);
-          } else {
-            ctx.fillStyle = "#060e18";
-            ctx.fillRect(0, 0, w, h);
-
-            // Bloková mřížka ulic
-            ctx.strokeStyle = "rgba(0, 229, 255, 0.07)";
-            ctx.lineWidth = 1;
-            for (let x = 0; x < w; x += 28) {
-              ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-            }
-            for (let y = 0; y < h; y += 28) {
-              ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-            }
-
-            // Řeka
-            ctx.strokeStyle = "rgba(18, 86, 136, 0.65)";
-            ctx.lineWidth = 22;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.moveTo(w * 0.08, h * 0.96);
-            ctx.bezierCurveTo(w * 0.28, h * 0.62, w * 0.56, h * 0.66, w * 0.72, h * 0.04);
-            ctx.stroke();
-
-            // Hlavní tahy a mosty
-            ctx.strokeStyle = "rgba(120, 160, 200, 0.26)";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(0, h * 0.48); ctx.lineTo(w, h * 0.48);
-            ctx.moveTo(w * 0.14, h * 0.24); ctx.lineTo(w * 0.84, h * 0.72);
-            ctx.stroke();
+          if (typeof window.L === "undefined") {
+            leafletFallback.style.display = "flex";
+            this.updateStatsOnly();
+            return;
           }
 
-          // Výpočet poloměru
-          const radiusKm = this.speedKmh * (this.minutes / 60);
-          const radiusNorm = radiusKm / this.mapWidthKm;
-          const radiusPx = radiusNorm * Math.min(w, h);
-          const mx = this.marker.x * w;
-          const my = this.marker.y * h;
-
-          // Zóna dosahu (izochrona)
-          ctx.save();
-          ctx.beginPath();
-          if (this.direction === "east") {
-            ctx.moveTo(mx, my);
-            ctx.arc(mx, my, radiusPx, -Math.PI * 0.34, Math.PI * 0.34);
-            ctx.closePath();
-          } else {
-            ctx.arc(mx, my, radiusPx, 0, Math.PI * 2);
-          }
-          ctx.fillStyle = "rgba(0, 229, 255, 0.14)";
-          ctx.fill();
-          ctx.strokeStyle = "rgba(0, 229, 255, 0.75)";
-          ctx.lineWidth = 2;
-          ctx.setLineDash([6, 5]);
-          ctx.stroke();
-          ctx.restore();
-
-          // Kamery
-          let activeCount = 0;
-          this.cameras.forEach((c) => {
-            const inside = this.isInsideZone(c.x, c.y, radiusNorm);
-            if (inside) activeCount++;
-            ctx.beginPath();
-            ctx.arc(c.x * w, c.y * h, inside ? 3.8 : 2.6, 0, Math.PI * 2);
-            ctx.fillStyle = inside ? "#00e5ff" : "rgba(138, 162, 190, 0.28)";
-            ctx.fill();
-            if (inside) {
-              ctx.beginPath();
-              ctx.arc(c.x * w, c.y * h, 7, 0, Math.PI * 2);
-              ctx.fillStyle = "rgba(0, 229, 255, 0.18)";
-              ctx.fill();
-            }
+          this.map = L.map("leafletMap", {
+            center: [this.lat, this.lng],
+            zoom: 13,
+            zoomControl: false, // Používáme vlastní velká mobilní tlačítka + / −
+            tap: true,
+            dragging: true,
+            touchZoom: true,
+            scrollWheelZoom: true,
+            doubleClickZoom: true
           });
-          // Dopravní uzly (jen v režimu fiktivní mapy)
-          if (!this.realCoords) {
-            this.hubs.forEach((hub) => {
-              const inside = this.isInsideZone(hub.x, hub.y, radiusNorm);
-              const hx = hub.x * w, hy = hub.y * h;
-              ctx.beginPath();
-              ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
-              ctx.fillStyle = inside ? "#ffb020" : "#1c2c40";
-              ctx.fill();
-              ctx.strokeStyle = inside ? "#ffd98a" : "#56708f";
-              ctx.lineWidth = 1.5;
-              ctx.stroke();
 
-              ctx.font = "bold 10px sans-serif";
-              ctx.fillStyle = inside ? "#ffd98a" : "#8aa2be";
-              ctx.textAlign = "center";
-              ctx.fillText(hub.name, hx, hy - 9);
-            });
-          }
+          this.tileDark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+            subdomains: "abcd",
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap &copy; CARTO"
+          }).addTo(this.map);
 
-          // Poslední známý bod
-          ctx.beginPath();
-          ctx.arc(mx, my, 12, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255, 77, 106, 0.28)";
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(mx, my, 6, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff4d6a";
-          ctx.fill();
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
+          this.tileOsm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap"
+          });
 
-          if (this.realCoords) {
-            ctx.fillStyle = "rgba(6, 11, 18, 0.85)";
-            ctx.fillRect(10, 10, 198, 22);
-            ctx.fillStyle = "#22e58b";
-            ctx.font = "bold 10px ui-monospace, monospace";
-            ctx.textAlign = "left";
-            ctx.fillText(
-              `GPS: ${this.realCoords.lat.toFixed(4)}, ${this.realCoords.lon.toFixed(4)} (±${Math.round(this.realCoords.acc)}m)`,
-              16,
-              25
-            );
-          }
+          // Kruh přesnosti GPS
+          this.accuracyCircle = L.circle([this.lat, this.lng], {
+            radius: this.accuracy,
+            color: "#00e5ff",
+            weight: 1,
+            opacity: 0.5,
+            fillColor: "#00e5ff",
+            fillOpacity: 0.10
+          }).addTo(this.map);
 
-          // Aktualizace statistik
-          const savedPct = Math.round(((90 - activeCount) / 90) * 100);
-          statActiveCams.textContent = `${activeCount} / 90`;
-          statSaved.textContent = `${savedPct} %`;
-          statRadius.textContent = `${radiusKm.toFixed(1)} km`;
-          const bleInfo = this.bleDevices.length > 0 ? ` | BLE zařízení: ${this.bleDevices.join(", ")}` : "";
+          // Geografická izochrona / dosah v metrech
+          this.reachCircle = L.circle([this.lat, this.lng], {
+            radius: this.getReachMeters(),
+            color: "#00e5ff",
+            weight: 2,
+            dashArray: "7 6",
+            fillColor: "#00e5ff",
+            fillOpacity: 0.12
+          }).addTo(this.map);
+
+          // Bod polohy (pulzující červeno-bílý / azurový)
+          this.centerMarker = L.circleMarker([this.lat, this.lng], {
+            radius: 8,
+            color: "#ffffff",
+            weight: 2.5,
+            fillColor: "#ff4d6a",
+            fillOpacity: 1
+          }).addTo(this.map).bindPopup("<strong>Výchozí bod analýzy</strong><br>Klepni kamkoli do mapy pro přesun.");
+
+          // Klepnutí do mapy přesune výchozí bod analýzy
+          this.map.on("click", (ev) => {
+            this.lat = ev.latlng.lat;
+            this.lng = ev.latlng.lng;
+            this.accuracy = 20;
+            this.generateCamerasAround(this.lat, this.lng);
+            this.updateLayers();
+          });
+
+          this.updateLayers();
+        },
+
+        updateStatsOnly() {
+          const reachM = this.getReachMeters();
+          const reachKm = reachM / 1000;
+          let active = 0;
+          this.camerasData.forEach((cam) => {
+            if (distanceMeters(this.lat, this.lng, cam.lat, cam.lng) <= reachM) active++;
+          });
+          const total = this.camerasData.length;
+          const saved = total > 0 ? Math.round(((total - active) / total) * 100) : 0;
+
+          statRadius.textContent = reachKm < 1 ? Math.round(reachM) + " m" : reachKm.toFixed(2) + " km";
+          statActiveCams.textContent = active + " / " + total;
+          statSaved.textContent = saved + " %";
+          mapStatusChip.textContent =
+            "GPS: " + this.lat.toFixed(4) + ", " + this.lng.toFixed(4) +
+            " | Dosah: " + (reachKm < 1 ? Math.round(reachM) + " m" : reachKm.toFixed(2) + " km") +
+            " | Uzlů v zóně: " + active;
           funnelExplanation.textContent =
-            activeCount === 90
-              ? `Zóna pokrývá celé město – bez dalších stop by běžely všechny kamery.${bleInfo}`
-              : `Místo všech 90 kamer stačí hlídat ${activeCount} nejbližších (úspora ${savedPct} % výkonu).${bleInfo}`;
+            "Vypočtený dosah pokrývá " + active + " z " + total + " simulovaných edge kamer. " +
+            "Zbylé kamery jsou ztlumené (úspora " + saved + " % výpočetního výkonu). Klepni na uzel na mapě pro detail.";
+        },
+
+        updateLayers() {
+          if (!this.map || typeof window.L === "undefined") {
+            this.updateStatsOnly();
+            return;
+          }
+
+          const reachM = this.getReachMeters();
+          this.centerMarker.setLatLng([this.lat, this.lng]);
+          this.accuracyCircle.setLatLng([this.lat, this.lng]).setRadius(this.accuracy);
+          this.reachCircle.setLatLng([this.lat, this.lng]).setRadius(reachM);
+
+          // Překreslit nativní vrstvy kamer
+          this.cameraLayers.forEach((layer) => this.map.removeLayer(layer));
+          this.cameraLayers = [];
+
+          this.camerasData.forEach((cam) => {
+            const dist = Math.round(distanceMeters(this.lat, this.lng, cam.lat, cam.lng));
+            const inside = dist <= reachM;
+            const color = inside ? (dist <= reachM * 0.5 ? "#00e5ff" : "#f59e0b") : "#5c6f88";
+
+            const m = L.circleMarker([cam.lat, cam.lng], {
+              radius: inside ? 7 : 5,
+              color: inside ? "#ffffff" : "#3a4b61",
+              weight: inside ? 1.5 : 1,
+              fillColor: color,
+              fillOpacity: inside ? 0.92 : 0.45
+            }).addTo(this.map);
+
+            m.bindPopup(
+              "<strong>" + cam.id + "</strong><br>" +
+              "Vzdálenost: <strong>" + dist + " m</strong><br>" +
+              "Stav: <span style='color:" + (inside ? "#22e58b" : "#9aaec4") + ";font-weight:700;'>" +
+              (inside ? "Uvnitř dosahu" : "Mimo dosah") + "</span>"
+            );
+            this.cameraLayers.push(m);
+          });
+
+          this.updateStatsOnly();
+        },
+
+        invalidate() {
+          if (this.map) {
+            setTimeout(() => this.map.invalidateSize(), 150);
+          }
         }
       };
 
-      funnel.initCameras();
+      funnelMap.init();
 
-      btnUseGps.addEventListener("click", () => {
+      // Přepínač mapových podkladů
+      btnLayerDark.addEventListener("click", () => {
+        if (!funnelMap.map) return;
+        funnelMap.map.removeLayer(funnelMap.tileOsm);
+        funnelMap.tileDark.addTo(funnelMap.map);
+        btnLayerDark.classList.add("active");
+        btnLayerOsm.classList.remove("active");
+      });
+      btnLayerOsm.addEventListener("click", () => {
+        if (!funnelMap.map) return;
+        funnelMap.map.removeLayer(funnelMap.tileDark);
+        funnelMap.tileOsm.addTo(funnelMap.map);
+        btnLayerOsm.classList.add("active");
+        btnLayerDark.classList.remove("active");
+      });
+
+      // Velká tlačítka zoom a vycentrování
+      document.getElementById("btnMapZoomIn").addEventListener("click", () => {
+        if (funnelMap.map) funnelMap.map.zoomIn();
+      });
+      document.getElementById("btnMapZoomOut").addEventListener("click", () => {
+        if (funnelMap.map) funnelMap.map.zoomOut();
+      });
+      document.getElementById("btnMapCenter").addEventListener("click", () => {
+        if (funnelMap.map) funnelMap.map.setView([funnelMap.lat, funnelMap.lng], 15, { animate: true });
+      });
+
+      // GPS tlačítko
+      document.getElementById("btnUseGps").addEventListener("click", () => {
         if (!navigator.geolocation) {
-          showGeoNotice("Tvůj prohlížeč nepodporuje GPS polohu.");
+          showGeoNotice("Tvůj prohlížeč nepodporuje GPS lokalizaci.", true);
           return;
         }
-        showGeoNotice("Zjišťuji tvoji skutečnou polohu…");
+        showGeoNotice("Zjišťuji tvoji skutečnou GPS polohu…");
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            funnel.realCoords = {
-              lat: pos.coords.latitude,
-              lon: pos.coords.longitude,
-              acc: pos.coords.accuracy || 20
-            };
-            funnel.marker = { x: 0.5, y: 0.5 };
-            const dLat = 0.015;
-            const dLon = 0.024;
-            const bbox = [
-              (funnel.realCoords.lon - dLon).toFixed(5),
-              (funnel.realCoords.lat - dLat).toFixed(5),
-              (funnel.realCoords.lon + dLon).toFixed(5),
-              (funnel.realCoords.lat + dLat).toFixed(5)
-            ].join("%2C");
-            realMapFrame.src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`;
-            realMapFrame.style.opacity = "1";
-            showGeoNotice(`Poloha zaměřena (${funnel.realCoords.lat.toFixed(5)}, ${funnel.realCoords.lon.toFixed(5)}). Pod radarem vidíš skutečnou mapu svého okolí; prohlížeč ale neumožňuje skenovat cizí Wi-Fi routery ani telefony.`);
-            funnel.render();
+            funnelMap.lat = pos.coords.latitude;
+            funnelMap.lng = pos.coords.longitude;
+            funnelMap.accuracy = pos.coords.accuracy || 25;
+            funnelMap.generateCamerasAround(funnelMap.lat, funnelMap.lng);
+            funnelMap.updateLayers();
+            if (funnelMap.map) {
+              funnelMap.map.setView([funnelMap.lat, funnelMap.lng], 15, { animate: true });
+            }
+            showGeoNotice(
+              "Poloha zaměřena (±" + Math.round(funnelMap.accuracy) + " m). " +
+              "Poznámka: Prohlížeče z důvodu ochrany soukromí neumožňují skenovat okolní Wi-Fi routery ani cizí telefony – body na mapě jsou simulované edge kamery."
+            );
           },
           (err) => {
-            showGeoNotice(`Nepodařilo se získat polohu (${err.message}). Zkontroluj, zda máš povolenou GPS pro prohlížeč.`);
+            showGeoNotice("Nepodařilo se získat polohu (" + err.message + "). Zkontroluj oprávnění polohy pro Safari/prohlížeč.", true);
           },
           { enableHighAccuracy: true, timeout: 10000 }
         );
       });
 
-      btnScanBle.addEventListener("click", async () => {
+      // Bluetooth tlačítko
+      document.getElementById("btnScanBle").addEventListener("click", async () => {
         if (!navigator.bluetooth) {
-          showGeoNotice("Web Bluetooth není v tomto prohlížeči podporováno (funguje např. v Chromu na Androidu přes HTTPS).");
+          showGeoNotice("Web Bluetooth API není v tomto prohlížeči podporováno (iOS Safari ho blokuje). Funguje např. v Chromu na Androidu přes HTTPS.", true);
           return;
         }
         try {
           const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
-          const name = device.name || "Neznámé BLE zařízení";
-          if (!funnel.bleDevices.includes(name)) funnel.bleDevices.push(name);
-          showGeoNotice(`Připojeno/nalezeno reálné Bluetooth zařízení: ${name}`);
-          funnel.render();
+          const name = device.name || "Neznámé Bluetooth zařízení";
+          showGeoNotice("Nalezeno reálné Bluetooth zařízení: " + name);
         } catch (err) {
           if (err && err.name !== "NotFoundError") {
-            showGeoNotice(`Skenování Bluetooth zrušeno nebo nedostupné (${err.message}).`);
+            showGeoNotice("Skenování Bluetooth zrušeno nebo nedostupné (" + err.message + ").", true);
           }
         }
       });
 
-      mapCanvas.addEventListener("pointerdown", (ev) => {
-        const rect = mapCanvas.getBoundingClientRect();
-        funnel.marker.x = clamp((ev.clientX - rect.left) / rect.width, 0.04, 0.96);
-        funnel.marker.y = clamp((ev.clientY - rect.top) / rect.height, 0.04, 0.96);
-        funnel.render();
-      });
-
+      // Posuvník času a tlačítka dopravy
       funnelTime.addEventListener("input", () => {
-        funnel.minutes = Number(funnelTime.value);
-        funnelTimeLabel.textContent = `${funnel.minutes} min`;
-        funnel.render();
+        funnelMap.minutes = Number(funnelTime.value);
+        funnelTimeLabel.textContent = funnelMap.minutes + " min";
+        funnelMap.updateLayers();
       });
 
       document.querySelectorAll("[data-speed]").forEach((btn) => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("[data-speed]").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
-          funnel.speedKmh = Number(btn.dataset.speed);
-          funnel.render();
-        });
-      });
-
-      document.querySelectorAll("[data-dir]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("[data-dir]").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          funnel.direction = btn.dataset.dir;
-          funnel.render();
+          funnelMap.speedKmh = Number(btn.dataset.speed);
+          funnelMap.updateLayers();
         });
       });
 
       /* -----------------------------
-       * 3. VEKTORY (Embeddingy a práh)
+       * 3. VEKTORY (6 složek)
        * ----------------------------- */
-      const vecLabels = ["Červený tón", "Světlost oblečení", "Poměr výšky", "Tempo chůze"];
-      let targetVec4 = [0.84, 0.35, 0.62, 0.50];
-      let candVec4 = [0.70, 0.40, 0.60, 0.50];
+      const vecLabels = ["Červená (R)", "Zelená (G)", "Modrá (B)", "Jas (L)", "Sytost (S)", "Kontrast (C)"];
+      let targetVec6 = [0.88, 0.23, 0.24, 0.43, 0.74, 0.62];
+      let candVec6 = [0.76, 0.28, 0.30, 0.45, 0.62, 0.50];
 
       const vecBarsEl = document.getElementById("vecBars");
+      const vecSlidersContainer = document.getElementById("vecSlidersContainer");
       const vecScoreEl = document.getElementById("vecScore");
       const vecVerdictEl = document.getElementById("vecVerdict");
       const vecVerdictDesc = document.getElementById("vecVerdictDesc");
@@ -1980,99 +2023,83 @@
       const vecThreshLabel = document.getElementById("vecThreshLabel");
       const vecTargetNums = document.getElementById("vecTargetNums");
       const vecCandNums = document.getElementById("vecCandNums");
-      const candInputs = [0, 1, 2, 3].map((i) => document.getElementById("candV" + i));
-      const candLabels = [0, 1, 2, 3].map((i) => document.getElementById("lblV" + i));
+
+      vecSlidersContainer.innerHTML = vecLabels.map((lbl, i) =>
+        '<div class="slider-group">' +
+          '<div class="slider-label"><span>' + lbl + '</span><strong id="lblV' + i + '">0.00</strong></div>' +
+          '<input type="range" id="candV' + i + '" min="0" max="100" value="50">' +
+        '</div>'
+      ).join("");
+
+      const candInputs = vecLabels.map((_, i) => document.getElementById("candV" + i));
+      const candLbls = vecLabels.map((_, i) => document.getElementById("lblV" + i));
 
       function renderVectors() {
         const thresh = Number(vecThreshold.value);
-        vecThreshLabel.textContent = `${thresh} %`;
+        vecThreshLabel.textContent = thresh + " %";
 
-        const simPct = Math.round(cosineSimilarity(targetVec4, candVec4) * 100);
-        vecScoreEl.textContent = `${simPct} %`;
+        const simPct = Math.round(cosineSimilarity(targetVec6, candVec6) * 100);
+        vecScoreEl.textContent = simPct + " %";
 
-        const isActuallySame = simPct >= 86;
         if (simPct >= thresh) {
-          if (thresh < 72 && !isActuallySame) {
-            vecVerdictEl.className = "badge red";
+          if (thresh < 72 && simPct < 84) {
+            vecVerdictEl.className = "badge amber";
             vecVerdictEl.textContent = "FALEŠNÝ POPLACH";
-            vecVerdictDesc.textContent = "Práh je moc nízko (False Positive)";
-            vecScoreEl.style.color = "var(--red)";
+            vecVerdictDesc.textContent = "Práh poplachu je příliš nízko";
+            vecScoreEl.style.color = "var(--amber)";
           } else {
             vecVerdictEl.className = "badge green";
-            vecVerdictEl.textContent = "SHODA / ALERT";
-            vecVerdictDesc.textContent = "Spolehlivé zachycení cíle";
+            vecVerdictEl.textContent = "SHODA";
+            vecVerdictDesc.textContent = "Vektor překročil práh poplachu";
             vecScoreEl.style.color = "var(--green)";
           }
         } else {
-          if (thresh >= 94 && simPct >= 80) {
-            vecVerdictEl.className = "badge amber";
-            vecVerdictEl.textContent = "CÍL UNIKL";
-            vecVerdictDesc.textContent = "Práh je moc přísný (False Negative)";
-            vecScoreEl.style.color = "var(--amber)";
-          } else {
-            vecVerdictEl.className = "badge cyan";
-            vecVerdictEl.textContent = "NESHODA";
-            vecVerdictDesc.textContent = "Různé osoby podle číselného otisku";
-            vecScoreEl.style.color = "var(--cyan)";
-          }
+          vecVerdictEl.className = "badge red";
+          vecVerdictEl.textContent = "NESHODA";
+          vecVerdictDesc.textContent = "Podobnost je pod nastaveným prahem";
+          vecScoreEl.style.color = "var(--red)";
         }
 
-        vecBarsEl.innerHTML = vecLabels.map((lbl, i) => `
-          <div>
-            <div class="bar-row-top">
-              <span>${lbl}</span>
-              <span class="mono">${fmt2(targetVec4[i])} vs ${fmt2(candVec4[i])}</span>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill-target" style="width:${Math.round(targetVec4[i] * 100)}%"></div>
-              <div class="bar-fill-cand" style="width:${Math.round(candVec4[i] * 100)}%"></div>
-            </div>
-          </div>
-        `).join("");
+        vecBarsEl.innerHTML = vecLabels.map((lbl, i) =>
+          '<div>' +
+            '<div class="bar-row-top"><span>' + lbl + '</span><span class="mono">' + fmt2(targetVec6[i]) + ' vs ' + fmt2(candVec6[i]) + '</span></div>' +
+            '<div class="bar-track">' +
+              '<div class="bar-fill-target" style="width:' + Math.round(targetVec6[i] * 100) + '%"></div>' +
+              '<div class="bar-fill-cand" style="width:' + Math.round(candVec6[i] * 100) + '%"></div>' +
+            '</div>' +
+          '</div>'
+        ).join("");
 
-        vecTargetNums.textContent = `Cíl:      [${targetVec4.map(fmt2).join(", ")}]`;
-        vecCandNums.textContent =   `Kandidát: [${candVec4.map(fmt2).join(", ")}]`;
+        vecTargetNums.textContent = "Cíl:  [" + targetVec6.map(fmt2).join(", ") + "]";
+        vecCandNums.textContent = "Test: [" + candVec6.map(fmt2).join(", ") + "]";
+
         candInputs.forEach((inp, i) => {
-          inp.value = Math.round(candVec4[i] * 100);
-          candLabels[i].textContent = fmt2(candVec4[i]);
+          inp.value = Math.round(candVec6[i] * 100);
+          candLbls[i].textContent = fmt2(candVec6[i]);
         });
       }
 
       candInputs.forEach((inp, i) => {
         inp.addEventListener("input", () => {
-          candVec4[i] = Number(inp.value) / 100;
+          candVec6[i] = Number(inp.value) / 100;
           renderVectors();
         });
       });
       vecThreshold.addEventListener("input", renderVectors);
 
       document.getElementById("btnRandCand").addEventListener("click", () => {
-        candVec4 = candVec4.map(() => Math.round(Math.random() * 100) / 100);
+        candVec6 = candVec6.map(() => Math.round(Math.random() * 100) / 100);
         renderVectors();
       });
 
       document.getElementById("btnLoadFromScanner").addEventListener("click", () => {
-        if (state.savedTargetVec6) {
-          targetVec4 = [
-            state.savedTargetVec6[0],
-            state.savedTargetVec6[3],
-            0.62,
-            0.50
-          ];
+        if (appState.savedTargetVec6) {
+          targetVec6 = appState.savedTargetVec6.slice();
           renderVectors();
+          vecVerdictDesc.textContent = "Načteno ze Skeneru (" + appState.savedTargetLabel + ")";
         } else {
-          vecVerdictDesc.textContent = "Nejdřív ulož cíl v záložce Skener.";
+          vecVerdictDesc.textContent = "Nejdříve ulož cíl v záložce Skener.";
         }
-      });
-
-      document.querySelectorAll("[data-preset]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const p = btn.dataset.preset;
-          if (p === "similar") candVec4 = [0.78, 0.38, 0.60, 0.52];
-          if (p === "rain") candVec4 = [0.72, 0.24, 0.61, 0.44];
-          if (p === "different") candVec4 = [0.16, 0.85, 0.38, 0.78];
-          renderVectors();
-        });
       });
 
       renderVectors();
@@ -2086,57 +2113,57 @@
       const graphNodeDesc = document.getElementById("graphNodeDesc");
 
       const graphNodes = [
-        { id: "person", label: "Hledaná osoba", x: 180, y: 148, r: 22, scope: "100 % města", desc: "Startovní bod. Kdybychom hledali jen její obličej na všech kamerách, hledali bychom jehlu v kupce sena." },
-        { id: "car", label: "Tmavý sedan", x: 82, y: 74, r: 18, scope: "42 % města", desc: "Registr vozidel propojí osobu s autem (SPZ 4A2…). Kamera čte SPZ mnohem spolehlivěji než obličej." },
-        { id: "cafe", label: "Kavárna u parku", x: 282, y: 74, r: 18, scope: "24 % města", desc: "Poslední známá lokace se společným časem s kontaktem." },
-        { id: "friend", label: "Kamarád", x: 294, y: 186, r: 17, scope: "18 % města", desc: "Nepřímý uzel: když cíl vypne mobil, systém vyhodnotí časovou shodu s jeho nejčastějším kontaktem." },
-        { id: "pos", label: "Terminál", x: 76, y: 214, r: 17, scope: "11 % města", desc: "Platba kartou před 22 minutami pevně ukotví čas a konkrétní městskou čtvrť." },
-        { id: "cam18", label: "Kamera #18", x: 180, y: 42, r: 18, scope: "6 % města", desc: "Městská kamera na křižovatce zachytila směr odjezdu vozu směrem ke hlavnímu tahu." },
-        { id: "station", label: "Hl. nádraží", x: 180, y: 258, r: 20, scope: "4 % města", desc: "Výsledek fúze dat: místo celého města stačí soustředit hlídky a kamery na 3 nástupiště nádraží." }
+        { id: "person", label: "Hledaná osoba", x: 180, y: 146, r: 22, scope: "100 % města", desc: "Startovní bod. Samotné hledání obličeje po celém městě je pomalé a náchylné k chybám." },
+        { id: "vehicle", label: "Vozidlo", x: 82, y: 72, r: 18, scope: "42 % města", desc: "Registr vozidel propojí osobu s autem (SPZ). Kamery čtou značky spolehlivěji než obličeje." },
+        { id: "friend", label: "Druhá osoba", x: 282, y: 72, r: 18, scope: "28 % města", desc: "Nepřímá stopa: společný výskyt a časová shoda s častým kontaktem." },
+        { id: "cam", label: "Lokace / Kamera", x: 180, y: 40, r: 18, scope: "14 % města", desc: "Dopravní kamera zachytila směr odjezdu vozidla na konkrétní křižovatce." },
+        { id: "tx", label: "Transakce", x: 82, y: 220, r: 18, scope: "9 % města", desc: "Platba kartou pevně ukotví polohu a čas v jedné konkrétní čtvrti." },
+        { id: "time", label: "Časová stopa", x: 282, y: 220, r: 18, scope: "5 % města", desc: "Časová osa spojí platbu, pohyb vozidla a kontakt do jediné únikové trasy." }
       ];
 
       const graphEdges = [
-        { from: "person", to: "car", label: "vlastní" },
-        { from: "person", to: "cafe", label: "byl v" },
+        { from: "person", to: "vehicle", label: "vlastní" },
         { from: "person", to: "friend", label: "kontakt" },
-        { from: "person", to: "pos", label: "platil" },
-        { from: "car", to: "cam18", label: "zachytila" },
-        { from: "cafe", to: "friend", label: "společný čas" },
-        { from: "pos", to: "station", label: "22 min pěšky" },
-        { from: "cam18", to: "cafe", label: "směr" },
-        { from: "friend", to: "station", label: "odvoz" }
+        { from: "person", to: "tx", label: "platil" },
+        { from: "person", to: "time", label: "čas" },
+        { from: "vehicle", to: "cam", label: "zachytila" },
+        { from: "friend", to: "cam", label: "směr" },
+        { from: "tx", to: "time", label: "+22 min" },
+        { from: "friend", to: "time", label: "shoda" }
       ];
 
-      const tourOrder = ["person", "car", "cam18", "pos", "station"];
+      const tourOrder = ["person", "vehicle", "cam", "tx", "time"];
       let selectedNodeId = null;
       let tourTimer = null;
 
       function renderGraph() {
         const NS = "http://www.w3.org/2000/svg";
         graphSvg.innerHTML = "";
-        const nodeMap = Object.fromEntries(graphNodes.map((n) => [n.id, n]));
+        const nodeMap = {};
+        graphNodes.forEach((n) => { nodeMap[n.id] = n; });
 
-        // Hrany
         graphEdges.forEach((e) => {
-          const a = nodeMap[e.from], b = nodeMap[e.to];
-          const isActive = selectedNodeId && (e.from === selectedNodeId || e.to === selectedNodeId);
-          const isDim = selectedNodeId && !isActive;
+          const a = nodeMap[e.from];
+          const b = nodeMap[e.to];
+          const active = selectedNodeId && (e.from === selectedNodeId || e.to === selectedNodeId);
+          const dim = selectedNodeId && !active;
 
           const line = document.createElementNS(NS, "line");
-          line.setAttribute("x1", a.x); line.setAttribute("y1", a.y);
-          line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
-          line.setAttribute("class", "g-edge" + (isActive ? " active" : isDim ? " dim" : ""));
+          line.setAttribute("x1", a.x);
+          line.setAttribute("y1", a.y);
+          line.setAttribute("x2", b.x);
+          line.setAttribute("y2", b.y);
+          line.setAttribute("class", "g-edge" + (active ? " active" : dim ? " dim" : ""));
           graphSvg.appendChild(line);
 
           const txt = document.createElementNS(NS, "text");
           txt.setAttribute("x", (a.x + b.x) / 2);
           txt.setAttribute("y", (a.y + b.y) / 2 - 4);
-          txt.setAttribute("class", "g-edge-label" + (isActive ? " active" : isDim ? " dim" : ""));
+          txt.setAttribute("class", "g-edge-label" + (active ? " active" : dim ? " dim" : ""));
           txt.textContent = e.label;
           graphSvg.appendChild(txt);
         });
 
-        // Uzly
         graphNodes.forEach((n) => {
           const connected = !selectedNodeId || n.id === selectedNodeId ||
             graphEdges.some((e) => (e.from === selectedNodeId && e.to === n.id) || (e.to === selectedNodeId && e.from === n.id));
@@ -2145,11 +2172,14 @@
           g.addEventListener("click", () => selectGraphNode(n.id));
 
           const c = document.createElementNS(NS, "circle");
-          c.setAttribute("cx", n.x); c.setAttribute("cy", n.y); c.setAttribute("r", n.r);
+          c.setAttribute("cx", n.x);
+          c.setAttribute("cy", n.y);
+          c.setAttribute("r", n.r);
           g.appendChild(c);
 
           const t = document.createElementNS(NS, "text");
-          t.setAttribute("x", n.x); t.setAttribute("y", n.y + n.r + 13);
+          t.setAttribute("x", n.x);
+          t.setAttribute("y", n.y + n.r + 13);
           t.textContent = n.label;
           g.appendChild(t);
 
@@ -2173,7 +2203,7 @@
         selectedNodeId = null;
         graphNodeTitle.textContent = "Vyber uzel v grafu";
         graphScopeBadge.textContent = "100 % města";
-        graphNodeDesc.textContent = "Klepni na libovolný bod nebo spusť průvodce krok za krokem.";
+        graphNodeDesc.textContent = "Klepni na uzel v síti pro zvýraznění propojených vazeb.";
         renderGraph();
       });
 
@@ -2195,35 +2225,62 @@
       renderGraph();
 
       /* -----------------------------
+       * PŘEPÍNÁNÍ ZÁLOŽEK
+       * ----------------------------- */
+      const navBtns = document.querySelectorAll(".nav-btn");
+      const views = document.querySelectorAll(".view");
+
+      function switchTab(tab) {
+        appState.activeTab = tab;
+        navBtns.forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+        views.forEach((v) => v.classList.toggle("active", v.id === "view-" + tab));
+
+        if (tab === "scanner") {
+          if (scanner.mode === "cam" && !scanner.stream && !scanner.staticImage) {
+            scanner.startCamera();
+          }
+        } else {
+          scanner.stopCameraStreamOnly();
+        }
+
+        if (tab === "funnel") {
+          funnelMap.invalidate();
+          funnelMap.updateStatsOnly();
+        }
+        updateStatusPill();
+      }
+
+      navBtns.forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      /* -----------------------------
        * HLAVNÍ SMYČKA A RESIZE
        * ----------------------------- */
+      window.addEventListener("resize", () => {
+        if (appState.activeTab === "funnel") {
+          funnelMap.invalidate();
+        }
+      });
+
       let lastTs = 0;
       function loop(ts) {
         const dt = Math.min((ts - lastTs) / 1000 || 0.016, 0.05);
         lastTs = ts;
-
-        if (state.activeTab === "scanner") {
-          const { ctx, w, h } = setupHiDPICanvas(scannerCanvas);
+        if (appState.activeTab === "scanner") {
+          const res = setupHiDPICanvas(scannerCanvas);
           if (scanner.mode === "cam" && (scanner.stream || scanner.staticImage)) {
-            scanner.renderCam(ctx, w, h, ts);
+            scanner.renderCam(res.ctx, res.w, res.h, ts);
           } else {
-            scanner.renderSim(ctx, w, h, dt, ts);
+            scanner.renderSim(res.ctx, res.w, res.h, dt, ts);
           }
         }
         requestAnimationFrame(loop);
       }
 
-      const ro = new ResizeObserver(() => {
-        if (state.activeTab === "funnel") funnel.render();
-      });
-      ro.observe(document.body);
-
-      window.addEventListener("load", () => {
-        scanner.pushLog("EDGE ENGINE READY | 100 % LOKÁLNÍ");
-        funnel.render();
-        requestAnimationFrame(loop);
-      });
-    })();
+      scanner.pushLog("EDGE ENGINE READY | 100 % LOKÁLNÍ");
+      requestAnimationFrame(loop);
+    });
   </script>
 </body>
 </html>
