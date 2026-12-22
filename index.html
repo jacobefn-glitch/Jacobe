@@ -868,7 +868,8 @@
       <div class="banner-notice" id="geoNotice"></div>
 
       <div class="canvas-shell map">
-        <canvas id="mapCanvas"></canvas>
+        <iframe id="realMapFrame" title="Skutečná mapa okolí" style="position:absolute; inset:0; width:100%; height:100%; border:0; opacity:0; transition:opacity 0.35s ease; filter: invert(92%) hue-rotate(180deg) brightness(0.92) contrast(1.08); pointer-events:none;"></iframe>
+        <canvas id="mapCanvas" style="position:relative; z-index:2; background:transparent;"></canvas>
       </div>
 
       <div class="card">
@@ -1692,6 +1693,7 @@
       const btnUseGps = document.getElementById("btnUseGps");
       const btnScanBle = document.getElementById("btnScanBle");
       const geoNotice = document.getElementById("geoNotice");
+      const realMapFrame = document.getElementById("realMapFrame");
 
       function showGeoNotice(msg) {
         geoNotice.textContent = msg;
@@ -1743,35 +1745,40 @@
 
         render() {
           const { ctx, w, h } = setupHiDPICanvas(mapCanvas);
-          ctx.fillStyle = "#060e18";
-          ctx.fillRect(0, 0, w, h);
+          if (this.realCoords) {
+            // Průhledné pozadí, aby prosvítala skutečná mapa pod canvasem
+            ctx.clearRect(0, 0, w, h);
+          } else {
+            ctx.fillStyle = "#060e18";
+            ctx.fillRect(0, 0, w, h);
 
-          // Bloková mřížka ulic
-          ctx.strokeStyle = "rgba(0, 229, 255, 0.07)";
-          ctx.lineWidth = 1;
-          for (let x = 0; x < w; x += 28) {
-            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            // Bloková mřížka ulic
+            ctx.strokeStyle = "rgba(0, 229, 255, 0.07)";
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 28) {
+              ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y < h; y += 28) {
+              ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // Řeka
+            ctx.strokeStyle = "rgba(18, 86, 136, 0.65)";
+            ctx.lineWidth = 22;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(w * 0.08, h * 0.96);
+            ctx.bezierCurveTo(w * 0.28, h * 0.62, w * 0.56, h * 0.66, w * 0.72, h * 0.04);
+            ctx.stroke();
+
+            // Hlavní tahy a mosty
+            ctx.strokeStyle = "rgba(120, 160, 200, 0.26)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.48); ctx.lineTo(w, h * 0.48);
+            ctx.moveTo(w * 0.14, h * 0.24); ctx.lineTo(w * 0.84, h * 0.72);
+            ctx.stroke();
           }
-          for (let y = 0; y < h; y += 28) {
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-          }
-
-          // Řeka
-          ctx.strokeStyle = "rgba(18, 86, 136, 0.65)";
-          ctx.lineWidth = 22;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(w * 0.08, h * 0.96);
-          ctx.bezierCurveTo(w * 0.28, h * 0.62, w * 0.56, h * 0.66, w * 0.72, h * 0.04);
-          ctx.stroke();
-
-          // Hlavní tahy a mosty
-          ctx.strokeStyle = "rgba(120, 160, 200, 0.26)";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(0, h * 0.48); ctx.lineTo(w, h * 0.48);
-          ctx.moveTo(w * 0.14, h * 0.24); ctx.lineTo(w * 0.84, h * 0.72);
-          ctx.stroke();
 
           // Výpočet poloměru
           const radiusKm = this.speedKmh * (this.minutes / 60);
@@ -1813,25 +1820,25 @@
               ctx.fillStyle = "rgba(0, 229, 255, 0.18)";
               ctx.fill();
             }
-          });
+          // Dopravní uzly (jen v režimu fiktivní mapy)
+          if (!this.realCoords) {
+            this.hubs.forEach((hub) => {
+              const inside = this.isInsideZone(hub.x, hub.y, radiusNorm);
+              const hx = hub.x * w, hy = hub.y * h;
+              ctx.beginPath();
+              ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+              ctx.fillStyle = inside ? "#ffb020" : "#1c2c40";
+              ctx.fill();
+              ctx.strokeStyle = inside ? "#ffd98a" : "#56708f";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
 
-          // Dopravní uzly
-          this.hubs.forEach((hub) => {
-            const inside = this.isInsideZone(hub.x, hub.y, radiusNorm);
-            const hx = hub.x * w, hy = hub.y * h;
-            ctx.beginPath();
-            ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
-            ctx.fillStyle = inside ? "#ffb020" : "#1c2c40";
-            ctx.fill();
-            ctx.strokeStyle = inside ? "#ffd98a" : "#56708f";
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-
-            ctx.font = "bold 10px sans-serif";
-            ctx.fillStyle = inside ? "#ffd98a" : "#8aa2be";
-            ctx.textAlign = "center";
-            ctx.fillText(hub.name, hx, hy - 9);
-          });
+              ctx.font = "bold 10px sans-serif";
+              ctx.fillStyle = inside ? "#ffd98a" : "#8aa2be";
+              ctx.textAlign = "center";
+              ctx.fillText(hub.name, hx, hy - 9);
+            });
+          }
 
           // Poslední známý bod
           ctx.beginPath();
@@ -1888,7 +1895,17 @@
               acc: pos.coords.accuracy || 20
             };
             funnel.marker = { x: 0.5, y: 0.5 };
-            showGeoNotice(`Poloha zaměřena (${funnel.realCoords.lat.toFixed(5)}, ${funnel.realCoords.lon.toFixed(5)}). Z důvodu ochrany soukromí prohlížeč neumožňuje webu skenovat okolní Wi-Fi routery ani cizí telefony – body na mapě představují simulovanou síť kamer v tvém okolí.`);
+            const dLat = 0.015;
+            const dLon = 0.024;
+            const bbox = [
+              (funnel.realCoords.lon - dLon).toFixed(5),
+              (funnel.realCoords.lat - dLat).toFixed(5),
+              (funnel.realCoords.lon + dLon).toFixed(5),
+              (funnel.realCoords.lat + dLat).toFixed(5)
+            ].join("%2C");
+            realMapFrame.src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik`;
+            realMapFrame.style.opacity = "1";
+            showGeoNotice(`Poloha zaměřena (${funnel.realCoords.lat.toFixed(5)}, ${funnel.realCoords.lon.toFixed(5)}). Pod radarem vidíš skutečnou mapu svého okolí; prohlížeč ale neumožňuje skenovat cizí Wi-Fi routery ani telefony.`);
             funnel.render();
           },
           (err) => {
